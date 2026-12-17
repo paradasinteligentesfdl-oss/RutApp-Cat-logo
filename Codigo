@@ -1,0 +1,2122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>RutApp — Catálogo Interactivo en Marco Móvil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --blue: #18273e;
+      --blue-soft: #223757;
+      --blue-accent: #1b6ce5;
+      --cyan: #38bdf8;
+      --white: #ffffff;
+      --gray: #e2e7ec;
+      --text-dark: #18273e;
+      --text-slate: #475569;
+      --font-display: 'Anton', Impact, sans-serif;
+      --font-body: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: radial-gradient(circle at top, #1e293b 0%, #090e17 100%);
+      font-family: var(--font-body);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 18px 10px 36px;
+    }
+
+    /* ============ MARCO DE TELÉFONO CONTENEDOR ============ */
+    .device-shell {
+      width: 100%;
+      max-width: 430px;
+      background: #0d131f;
+      border-radius: 44px;
+      padding: 12px;
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.75),
+        inset 0 0 0 2px #334155,
+        inset 0 0 0 5px #090d16;
+      position: relative;
+    }
+
+    .device-speaker {
+      width: 72px;
+      height: 5px;
+      background: #1e293b;
+      border-radius: 999px;
+      margin: 2px auto 9px;
+    }
+
+    .device-screen {
+      background: var(--white);
+      border-radius: 34px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ============ HEADER ============ */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(24, 39, 62, 0.94);
+      backdrop-filter: blur(10px);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+      color: var(--white);
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .icon-link {
+      color: var(--white);
+      display: inline-flex;
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    .icon-link:hover {
+      transform: scale(1.12);
+      color: var(--cyan);
+    }
+    .icon-link svg { width: 16px; height: 16px; }
+
+    .lang-wrap { position: relative; }
+    .lang-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      border-radius: 6px;
+      padding: 2px 4px;
+      cursor: pointer;
+      display: flex;
+    }
+    .lang-btn svg { width: 19px; height: 19px; }
+
+    .lang-menu {
+      position: absolute;
+      top: 120%;
+      right: 0;
+      background: var(--blue);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 5px;
+      min-width: 130px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    }
+    .lang-menu.open { display: flex; }
+    .lang-opt {
+      background: transparent;
+      border: none;
+      color: #e2e8f0;
+      font-family: var(--font-body);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 9px;
+      text-align: left;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+    }
+    .lang-opt:hover { background: rgba(255, 255, 255, 0.1); }
+    .lang-opt.active { background: var(--blue-accent); color: #fff; }
+
+    /* ============ ESTILOS BASE Y TAMAÑOS VARIADOS POR BLOQUE ============ */
+    .bg-blue { background: var(--blue); color: var(--white); }
+    .bg-white { background: var(--white); color: var(--text-dark); }
+    .bg-gray { background: var(--gray); color: var(--text-dark); }
+
+    .kicker {
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--cyan);
+      margin-bottom: 4px;
+      display: inline-block;
+    }
+    .bg-white .kicker, .bg-gray .kicker { color: var(--blue-accent); }
+
+    .h2 {
+      font-family: var(--font-display);
+      font-size: 25px;
+      line-height: 1.02;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .lead {
+      font-size: 11.5px;
+      line-height: 1.45;
+      opacity: 0.9;
+      margin-bottom: 12px;
+    }
+
+    /* BLOQUE 1: HERO (MEDIO-COMPACTO) */
+    .block-hero {
+      min-height: 280px;
+      padding: 18px 15px 20px;
+      background: linear-gradient(180deg, rgba(16, 28, 46, 0.82), rgba(24, 39, 62, 0.97)),
+                  url('https://images.unsplash.com/photo-1589394815804-964ed0be2eb5?auto=format&fit=crop&w=900&q=80') center/cover;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hero-top-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .mini-phone {
+      width: 122px;
+      flex-shrink: 0;
+      background: #111;
+      border-radius: 16px;
+      padding: 3.5px;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.5);
+    }
+    .mini-phone-screen {
+      background: #f4f6f9;
+      border-radius: 13px;
+      overflow: hidden;
+      color: var(--blue);
+      font-size: 7px;
+    }
+    .mini-phone-header {
+      background: linear-gradient(135deg, #1b365d, #2b548e);
+      color: #fff;
+      padding: 7px 7px 10px;
+    }
+    .mini-phone-card {
+      background: #fff;
+      margin: -6px 5px 5px;
+      padding: 5px;
+      border-radius: 6px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+    .mini-phone-pill {
+      background: var(--blue-accent);
+      color: #fff;
+      border: none;
+      padding: 2px 4px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 5.8px;
+      cursor: pointer;
+    }
+    .mini-phone-action {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      margin: 3px 5px;
+      padding: 4px;
+      border-radius: 5px;
+      text-align: center;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .mini-phone-action:hover { background: #e0f2fe; }
+    .mini-phone-status {
+      font-size: 6px;
+      color: #0f766e;
+      font-weight: 700;
+      padding: 0 6px 5px;
+      text-align: center;
+      min-height: 13px;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: 34px;
+      line-height: 0.95;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .pill-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 10px;
+    }
+    .pill {
+      font-size: 9px;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 4px 8px;
+      border-radius: 999px;
+      text-decoration: none;
+    }
+    .pill:hover { background: var(--blue-accent); border-color: var(--blue-accent); }
+
+    /* BLOQUE 2: ECOSISTEMA (LARGO) */
+    .block-eco {
+      min-height: 350px;
+      padding: 28px 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .tri-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin: 8px 0 12px;
+    }
+    .photo-card {
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--gray);
+      box-shadow: 0 4px 10px rgba(24, 39, 62, 0.08);
+    }
+    .photo-card img {
+      width: 100%;
+      height: 70px;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-card div {
+      padding: 6px 4px;
+      font-size: 9.5px;
+      font-weight: 800;
+      text-align: center;
+      color: var(--blue);
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .kpi {
+      background: var(--blue);
+      color: #fff;
+      border-radius: 10px;
+      padding: 10px 5px;
+      text-align: center;
+    }
+    .kpi strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 19px;
+      color: var(--cyan);
+      line-height: 1.05;
+    }
+    .kpi span {
+      font-size: 8.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    /* BLOQUE 3: IMPACTO (CORTO + SIMULADOR DE TIEMPO) */
+    .block-impact {
+      min-height: 245px;
+      padding: 18px 15px;
+    }
+
+    .impact-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .clean-card {
+      background: var(--white);
+      border-radius: 11px;
+      padding: 10px;
+      box-shadow: 0 4px 10px rgba(24, 39, 62, 0.06);
+    }
+    .clean-card h4 {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--blue-accent);
+      margin-bottom: 3px;
+      text-transform: uppercase;
+    }
+    .clean-card p {
+      font-size: 10px;
+      color: var(--text-slate);
+      line-height: 1.35;
+    }
+
+    .sim-box {
+      background: var(--white);
+      border-radius: 11px;
+      padding: 9px 11px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 9.8px;
+      box-shadow: 0 4px 10px rgba(24, 39, 62, 0.06);
+    }
+    .sim-btns { display: flex; gap: 4px; }
+    .sim-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--blue);
+      font-family: var(--font-body);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .sim-btn.active {
+      background: var(--blue-accent);
+      color: #fff;
+      border-color: var(--blue-accent);
+    }
+
+    /* BLOQUE 4: BENEFICIOS (MEDIANO) */
+    .block-benefits {
+      min-height: 280px;
+      padding: 24px 15px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #cbd5e1;
+      font-family: var(--font-body);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 7px 3px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--blue-accent);
+      color: #fff;
+      border-color: var(--blue-accent);
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: grid; gap: 7px; }
+    .benefit-row {
+      background: rgba(255, 255, 255, 0.07);
+      border-left: 3px solid var(--cyan);
+      padding: 8px 10px;
+      border-radius: 0 8px 8px 0;
+      font-size: 10.5px;
+      line-height: 1.38;
+    }
+
+    /* BLOQUE 5: APP PWA + VISOR TELÉFONO (BLANCO · ALTO) */
+    .block-app {
+      min-height: 390px;
+      padding: 28px 15px;
+    }
+
+    .app-stage {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .app-phone-frame {
+      background: #111;
+      border-radius: 17px;
+      padding: 4px;
+      box-shadow: 0 10px 20px rgba(24, 39, 62, 0.22);
+    }
+    .app-phone-inner {
+      background: var(--blue);
+      color: #fff;
+      border-radius: 13px;
+      padding: 9px 8px;
+      min-height: 162px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .app-phone-badge {
+      font-size: 6.8px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+    .app-phone-title {
+      font-size: 10px;
+      font-weight: 800;
+      margin: 4px 0;
+      line-height: 1.25;
+    }
+    .app-phone-desc {
+      font-size: 8.3px;
+      color: #cbd5e1;
+      line-height: 1.32;
+    }
+    .qr-chip-demo {
+      margin-top: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 6px;
+      padding: 4px 5px;
+      font-size: 7px;
+      font-weight: 700;
+      color: #e0f2fe;
+      text-align: center;
+    }
+
+    .feature-mini-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .feat-pick {
+      background: var(--gray);
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 7px 9px;
+      text-align: left;
+      font-family: var(--font-body);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--blue);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .feat-pick.active {
+      background: #dbeafe;
+      border-color: var(--blue-accent);
+      color: var(--blue);
+    }
+
+    /* BLOQUE 5B: PÁGINA COMPLETA "NUESTRA APP" (GRIS · PÁGINA COMPLETA) */
+    .block-full-app {
+      padding: 24px 14px;
+    }
+
+    .full-page-toolbar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .fp-mode-btn {
+      flex: 1;
+      border: 1px solid rgba(24, 39, 62, 0.18);
+      background: var(--white);
+      color: var(--blue);
+      font-family: var(--font-body);
+      font-size: 9px;
+      font-weight: 800;
+      padding: 6px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .fp-mode-btn.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+
+    .full-poster-frame {
+      background: var(--blue);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 26px rgba(24, 39, 62, 0.24);
+      border: 2px solid rgba(24, 39, 62, 0.14);
+    }
+
+    .full-poster-img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .poster-hotspots {
+      padding: 10px;
+      background: #0f1b2e;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .spot-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #e2e8f0;
+      font-family: var(--font-body);
+      font-size: 8px;
+      font-weight: 700;
+      padding: 6px 4px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.25;
+    }
+    .spot-btn.active {
+      background: var(--blue-accent);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    .poster-detail-box {
+      padding: 10px 12px 12px;
+      background: #132238;
+      color: #f8fafc;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .poster-detail-box strong {
+      display: block;
+      font-size: 10.5px;
+      color: var(--cyan);
+      margin-bottom: 3px;
+    }
+    .poster-detail-box p {
+      font-size: 9.5px;
+      line-height: 1.38;
+      color: #cbd5e1;
+    }
+
+    /* BLOQUE 6: KIT EMBARCADO (BLANCO · MEDIANO) */
+    .block-kit {
+      min-height: 260px;
+      padding: 22px 15px;
+    }
+
+    .hw-preview {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      height: 126px;
+      background: var(--blue);
+      margin-bottom: 9px;
+    }
+    .hw-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.42;
+    }
+    .hw-overlay {
+      position: absolute;
+      inset: 0;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background: linear-gradient(180deg, transparent, rgba(16, 28, 46, 0.94));
+      color: #fff;
+    }
+    .hw-chips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    .hw-chip {
+      background: var(--gray);
+      border: 1px solid rgba(24, 39, 62, 0.14);
+      border-radius: 8px;
+      padding: 6px 4px;
+      font-family: var(--font-body);
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--blue);
+      cursor: pointer;
+    }
+    .hw-chip.active {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .sem-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .sem {
+      background: var(--gray);
+      border-radius: 7px;
+      padding: 6px 4px;
+      text-align: center;
+      font-size: 8.5px;
+      font-weight: 700;
+    }
+    .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 3px;
+    }
+
+    /* BLOQUE 7: PARADAS INTELIGENTES + VISOR TÓTEM + GALERÍA + FLUJO (AZUL · EL MÁS LARGO) */
+    .block-stops {
+      min-height: 580px;
+      padding: 32px 15px;
+    }
+
+    .totem-stage {
+      display: grid;
+      grid-template-columns: 108px 1fr;
+      gap: 11px;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 14px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+
+    .totem-frame {
+      background: linear-gradient(180deg, #94a3b8 0%, #475569 100%);
+      border-radius: 12px 12px 6px 6px;
+      padding: 5px 5px 7px;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .totem-screen-box {
+      width: 100%;
+      height: 126px;
+      border-radius: 7px;
+      overflow: hidden;
+      position: relative;
+      background: #0f172a;
+      border: 1.5px solid var(--cyan);
+    }
+    .totem-screen-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .totem-controls-row {
+      width: 100%;
+      display: flex;
+      gap: 4px;
+      margin-top: 5px;
+    }
+    .t-mini-btn {
+      flex: 1;
+      border: none;
+      border-radius: 4px;
+      padding: 3px 2px;
+      font-family: var(--font-body);
+      font-size: 7px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .t-nfc-btn { background: var(--cyan); color: #0f172a; }
+    .t-sos-btn { background: #ef4444; color: #fff; }
+
+    .totem-pedestal {
+      width: 68%;
+      height: 7px;
+      background: #334155;
+      border-radius: 0 0 4px 4px;
+      margin-top: 3px;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 3px;
+      border-radius: 8px;
+      margin-bottom: 7px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-family: var(--font-body);
+      font-size: 8px;
+      font-weight: 700;
+      padding: 5px 2px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--blue-accent);
+      color: #fff;
+    }
+
+    .totem-feedback {
+      margin-top: 6px;
+      font-size: 8.8px;
+      font-weight: 700;
+      color: var(--cyan);
+      min-height: 14px;
+    }
+
+    .scene-switcher-card {
+      background: rgba(16, 28, 46, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 9px;
+      margin-bottom: 10px;
+    }
+    .scene-thumbs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+    .scene-thumb-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid transparent;
+      border-radius: 8px;
+      overflow: hidden;
+      padding: 0;
+      cursor: pointer;
+      text-align: center;
+      color: #e2e8f0;
+      font-family: var(--font-body);
+    }
+    .scene-thumb-btn.active {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.16);
+    }
+    .scene-thumb-btn img {
+      width: 100%;
+      height: 54px;
+      object-fit: cover;
+      display: block;
+    }
+    .scene-thumb-btn span {
+      display: block;
+      padding: 4px 3px;
+      font-size: 8px;
+      font-weight: 700;
+    }
+    .scene-caption {
+      font-size: 9.2px;
+      color: #cbd5e1;
+      line-height: 1.32;
+    }
+
+    .mobility-banner-card {
+      background: rgba(16, 28, 46, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 13px;
+      overflow: hidden;
+      margin-bottom: 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+    .mobility-banner-img {
+      width: 100%;
+      height: 132px;
+      object-fit: cover;
+      display: block;
+    }
+    .mobility-banner-body {
+      padding: 9px 11px;
+    }
+    .mobility-banner-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      letter-spacing: 0.4px;
+      color: var(--cyan);
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+    .mobility-flow-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .m-step {
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 7px;
+      padding: 6px 5px;
+      font-size: 8.2px;
+      line-height: 1.28;
+      color: #e2e8f0;
+    }
+    .m-step strong {
+      display: block;
+      color: var(--cyan);
+      font-size: 8.5px;
+      margin-bottom: 2px;
+      text-transform: uppercase;
+    }
+
+    .type-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+    .type-card {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 9px;
+      padding: 8px 5px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .type-card.active {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.15);
+    }
+    .type-card strong { display: block; font-size: 9.5px; color: #fff; }
+    .type-card span { display: block; font-size: 8.5px; color: #cbd5e1; margin-top: 2px; }
+
+    .totem-detail-banner {
+      background: rgba(16, 28, 46, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 10px;
+      color: #e2e8f0;
+      line-height: 1.38;
+      margin-bottom: 9px;
+    }
+
+    .infra-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .infra-box {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      padding: 7px 5px;
+      font-size: 8.8px;
+      color: #cbd5e1;
+      text-align: center;
+    }
+    .infra-box strong { display: block; color: var(--cyan); font-size: 9.5px; margin-bottom: 2px; }
+
+    /* BLOQUE 8: CONVERGENCIA (BLANCO · CORTO) */
+    .block-flow {
+      min-height: 215px;
+      padding: 18px 15px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .step-card {
+      background: var(--gray);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .step-num {
+      display: inline-flex;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #fff;
+      font-family: var(--font-display);
+      font-size: 11px;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+    .step-card h4 { font-size: 10.5px; font-weight: 800; color: var(--blue); margin-bottom: 2px; }
+    .step-card p { font-size: 9.8px; color: var(--text-slate); line-height: 1.35; }
+
+    /* ============ FOOTER ============ */
+    .footer {
+      background: var(--gray);
+      color: var(--blue);
+      padding: 14px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid rgba(24, 39, 62, 0.1);
+    }
+    .footer-copy { font-size: 9.5px; font-weight: 700; }
+    .footer-brand { display: flex; flex-direction: column; align-items: center; }
+    .footer-brand span { font-size: 5.5px; font-weight: 800; letter-spacing: 0.3px; margin-top: 2px; }
+
+    .device-home-bar {
+      width: 110px;
+      height: 4px;
+      background: #475569;
+      border-radius: 999px;
+      margin: 9px auto 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="device-shell">
+    <div class="device-speaker"></div>
+
+    <main class="device-screen">
+
+      <!-- HEADER -->
+      <header class="header">
+        <a href="#top" class="brand">
+          <svg width="26" height="20" viewBox="0 0 110 85" fill="none">
+            <path d="M22 65L35 16H64C76 16 83 22 81 33C79 42 71 48 59 49L73 66H56L44 50H37L33 65H22ZM40 39H57C63 39 67 36 68 31C69 27 65 25 59 25H44L40 39Z" fill="#fff"/>
+            <circle cx="92" cy="36" r="6.5" fill="#fff"/>
+            <path d="M12 74C32 63 62 63 94 72" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+          <span>RutApp</span>
+        </a>
+
+        <div class="actions">
+          <a href="tel:04147627565" class="icon-link" title="Llamar 04147627565">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 5a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>
+          </a>
+          <a href="https://www.instagram.com/rutapp.ve?avpt=MXVoMnY5cXpzbWU5dQ%3D%3D&utm_source=qr" target="_blank" rel="noopener noreferrer" class="icon-link" title="Instagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor"/></svg>
+          </a>
+          <a href="https://wa.me/message/SKJVOCJLSQYTI1" target="_blank" rel="noopener noreferrer" class="icon-link" title="WhatsApp">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 01-8.5 8.5 8.4 8.4 0 01-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 01-.9-3.8A8.5 8.5 0 0112.5 3 8.5 8.5 0 0121 11.5z"/></svg>
+          </a>
+
+          <div class="lang-wrap">
+            <button type="button" class="lang-btn" id="langBtn" title="Idioma">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 17a4 4 0 014-4h14a4 4 0 014 4v12a4 4 0 01-4 4h-9l-6 5v-5a4 4 0 01-3-4V17z"/>
+                <path d="M13 27l4-9 4 9M14.2 24.5h5.6"/>
+                <path d="M22 13v-3a4 4 0 014-4h12a4 4 0 014 4v11a4 4 0 01-4 4h-1v5l-6-5h-3"/>
+                <path d="M32 10v2.5M27.5 12.5h9M34.5 12.5c-.5 3.5-3 6.5-5.5 8M30.5 15c1.5 2.2 3.7 4 6 5.2"/>
+              </svg>
+            </button>
+            <div class="lang-menu" id="langMenu">
+              <button type="button" class="lang-opt active" data-lang="es">Español <span>✓</span></button>
+              <button type="button" class="lang-opt" data-lang="en">English <span></span></button>
+              <button type="button" class="lang-opt" data-lang="pt">Português <span></span></button>
+              <button type="button" class="lang-opt" data-lang="ru">Русский <span></span></button>
+              <button type="button" class="lang-opt" data-lang="it">Italiano <span></span></button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- BLOQUE 1: HERO (AZUL · MEDIO-COMPACTO) -->
+      <section id="top" class="block-hero">
+        <div class="hero-top-row">
+          <div class="mini-phone">
+            <div class="mini-phone-screen">
+              <div class="mini-phone-header">
+                <strong>● RutApp</strong>
+                <div style="font-size:8.8px;font-weight:800;margin-top:2px;" data-i18n="appGreet">¡Hola, Carlos!</div>
+              </div>
+              <div class="mini-phone-card">
+                <div style="font-size:5.5px;color:#64748b;font-weight:700;" data-i18n="appBalLbl">SALDO</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:2px;">
+                  <strong id="heroBalance" style="font-size:8px;">Bs. 2.450</strong>
+                  <button type="button" class="mini-phone-pill" id="heroTopupBtn" data-i18n="appTopup">+500</button>
+                </div>
+              </div>
+              <button type="button" class="mini-phone-action" id="heroPayBtn" data-i18n="appPay">Pagar pasaje</button>
+              <button type="button" class="mini-phone-action" id="heroPlanBtn" data-i18n="appPlan">Ver ETA</button>
+              <div class="mini-phone-status" id="heroStatus">Listo</div>
+            </div>
+          </div>
+
+          <div>
+            <span class="kicker" data-i18n="heroBadge">Ecosistema Integral</span>
+            <h1 class="hero-title" data-i18n="heroTitle">TU RUTA<br>TU RITMO<br>TU CIUDAD</h1>
+            <p style="font-size:10.5px;color:#cbd5e1;line-height:1.35;" data-i18n="heroSub">Acera y vía sincronizadas en tiempo real.</p>
+          </div>
+        </div>
+
+        <div class="pill-nav">
+          <a href="#ecosistema" class="pill" data-i18n="pillEco">Ecosistema</a>
+          <a href="#beneficios" class="pill" data-i18n="pillBen">Beneficios</a>
+          <a href="#app-pwa" class="pill" data-i18n="pillApp">App</a>
+          <a href="#nuestra-app" class="pill" data-i18n="pillFullApp">Página App</a>
+          <a href="#kit" class="pill" data-i18n="pillKit">Unidades</a>
+          <a href="#paradas" class="pill" data-i18n="pillStops">Tótems</a>
+        </div>
+      </section>
+
+      <!-- BLOQUE 2: ECOSISTEMA (BLANCO · LARGO) -->
+      <section id="ecosistema" class="bg-white block-eco">
+        <div>
+          <span class="kicker" data-i18n="s1Kicker">01 · Definición</span>
+          <h2 class="h2" data-i18n="s1Title">Vía y Acera Conectadas</h2>
+          <p class="lead" data-i18n="s1Lead">Unificamos el autobús, el mobiliario urbano y la app bajo una plataforma Offline-First con validación criptográfica.</p>
+
+          <div class="tri-grid">
+            <div class="photo-card">
+              <img id="imgSidewalk" src="GEM_PHOTO_7D110BEC-CDDF-4B02-99FF-D2E5F0301913_L0_001_9C9762BB-BC9D-4FB0-B58D-EB31CC598BBB_IMG_5305.jpeg" alt="Parada Inteligente">
+              <div data-i18n="sidewalk">En la Acera</div>
+            </div>
+            <div class="photo-card">
+              <img id="imgRoad" src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=400&q=80" alt="Unidad de transporte">
+              <div data-i18n="road">En la Vía</div>
+            </div>
+            <div class="photo-card">
+              <img id="imgCore" src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=400&q=80" alt="Plataforma central">
+              <div data-i18n="core">Núcleo Digital</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi"><strong>&lt; 0,8 s</strong><span data-i18n="kpi1">Validación QR</span></div>
+          <div class="kpi"><strong>45-60 m</strong><span data-i18n="kpi2">Ciclo Objetivo</span></div>
+          <div class="kpi"><strong>~88%</strong><span data-i18n="kpi3">Rutas en Mapa</span></div>
+        </div>
+      </section>
+
+      <!-- BLOQUE 3: IMPACTO URBANO (GRIS · CORTO) -->
+      <section class="bg-gray block-impact">
+        <span class="kicker" data-i18n="s2Kicker">02 · Impacto</span>
+        <h2 class="h2" data-i18n="s2Title">Menos Espera, Más Rotación</h2>
+
+        <div class="impact-cards">
+          <div class="clean-card">
+            <h4 data-i18n="imp1T">Adiós a las colas</h4>
+            <p data-i18n="imp1D">El efectivo retiene 3,5–5 min; RutApp valida en &lt; 0,8 s.</p>
+          </div>
+          <div class="clean-card">
+            <h4 data-i18n="imp2T">Ciclos más ágiles</h4>
+            <p data-i18n="imp2D">De 90–145 min en hora pico hacia 45–60 min.</p>
+          </div>
+          <div class="clean-card">
+            <h4 data-i18n="imp3T">Intermodalidad</h4>
+            <p data-i18n="imp3D">Integra Metro/BRT con rutas superficiales reales.</p>
+          </div>
+          <div class="clean-card">
+            <h4 data-i18n="imp4T">Datos abiertos</h4>
+            <p data-i18n="imp4D">Estadísticas anonimizadas para decisiones urbanas.</p>
+          </div>
+        </div>
+
+        <div class="sim-box">
+          <div class="sim-btns">
+            <button type="button" class="sim-btn active" data-pax="1">1 pax</button>
+            <button type="button" class="sim-btn" data-pax="10">10 pax</button>
+            <button type="button" class="sim-btn" data-pax="30">30 pax</button>
+          </div>
+          <div id="simReadout" style="font-weight:700;color:var(--blue);">1 pax → Efectivo: ~4,2 min · RutApp: &lt; 0,8 s</div>
+        </div>
+      </section>
+
+      <!-- BLOQUE 4: BENEFICIOS (AZUL · MEDIANO) -->
+      <section id="beneficios" class="bg-blue block-benefits">
+        <span class="kicker" data-i18n="s3Kicker">03 · Propuesta de Valor</span>
+        <h2 class="h2" data-i18n="s3Title">Beneficios por Actor</h2>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="t1" data-i18n="tab1">Pasajeros</button>
+          <button class="tab-btn" data-tab="t2" data-i18n="tab2">Choferes</button>
+          <button class="tab-btn" data-tab="t3" data-i18n="tab3">Comercios</button>
+          <button class="tab-btn" data-tab="t4" data-i18n="tab4">Ciudad</button>
+        </div>
+
+        <div id="t1" class="tab-pane active">
+          <div class="benefit-row" data-i18n="b1_1"><strong>Cero recargo:</strong> Pago exacto sin efectivo ni cambio.</div>
+          <div class="benefit-row" data-i18n="b1_2"><strong>Cero Rebote social:</strong> 50% descuento estudiantil y 100% exoneración adulto mayor / discapacidad.</div>
+          <div class="benefit-row" data-i18n="b1_3"><strong>Inclusión:</strong> Guía por voz/vibración, NFC Pase Digno y Botón SOS.</div>
+        </div>
+
+        <div id="t2" class="tab-pane">
+          <div class="benefit-row" data-i18n="b2_1"><strong>100% tarifa garantizada:</strong> Subsidios sociales registrados para compensación formal.</div>
+          <div class="benefit-row" data-i18n="b2_2"><strong>Split payment:</strong> Liquidación digital entre propietario, avance y línea.</div>
+          <div class="benefit-row" data-i18n="b2_3"><strong>Incentivos:</strong> Niveles Bronce, Plata, Oro y Diamante.</div>
+        </div>
+
+        <div id="t3" class="tab-pane">
+          <div class="benefit-row" data-i18n="b3_1"><strong>Publicidad hiperlocal:</strong> Promociones en paradas cercanas durante la espera.</div>
+        </div>
+
+        <div id="t4" class="tab-pane">
+          <div class="benefit-row" data-i18n="b4_1"><strong>Autosostenible:</strong> Microcomisión (2%–3%) y DOOH sin carga al presupuesto.</div>
+          <div class="benefit-row" data-i18n="b4_2"><strong>Auditoría real:</strong> Flota habilitada y subsidios verificados.</div>
+        </div>
+      </section>
+
+      <!-- BLOQUE 5: APP PWA + VISOR TELÉFONO (BLANCO · ALTO) -->
+      <section id="app-pwa" class="bg-white block-app">
+        <span class="kicker" data-i18n="s4Kicker">04 · App PWA</span>
+        <h2 class="h2" data-i18n="s4Title">Visor de la App</h2>
+        <p class="lead" data-i18n="s4Lead">Pulsa cada función para verla dentro del teléfono:</p>
+
+        <div class="app-stage">
+          <div class="app-phone-frame">
+            <div class="app-phone-inner">
+              <div>
+                <div class="app-phone-badge" id="appStageBadge">PWA · MAPAS</div>
+                <div class="app-phone-title" id="appStageTitle">Rutas y ETA</div>
+                <div class="app-phone-desc" id="appStageDesc">OpenStreetMap + PostGIS (GTFS) con tiempos reales y desvíos.</div>
+              </div>
+              <div class="qr-chip-demo" id="appStageExtra">Unidad en 4 min · Ruta activa</div>
+            </div>
+          </div>
+
+          <div class="feature-mini-list">
+            <button type="button" class="feat-pick active" data-app="0"><span data-i18n="f1T">🗺️ Rutas y ETA</span><span>›</span></button>
+            <button type="button" class="feat-pick" data-app="1"><span data-i18n="f2T">💳 Billetera en Bs.</span><span>›</span></button>
+            <button type="button" class="feat-pick" data-app="2"><span data-i18n="f3T">🔐 QR Dinámico Offline</span><span>›</span></button>
+            <button type="button" class="feat-pick" data-app="3"><span data-i18n="f4T">🪪 Pase Digno NFC</span><span>›</span></button>
+            <button type="button" class="feat-pick" data-app="4"><span data-i18n="f5T">🎧 Voz y Vibración</span><span>›</span></button>
+            <button type="button" class="feat-pick" data-app="5"><span data-i18n="f6T">🚨 Reportes y SOS</span><span>›</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOQUE 5B: PÁGINA COMPLETA "NUESTRA APP" (GRIS · PÁGINA COMPLETA) -->
+      <section id="nuestra-app" class="bg-gray block-full-app">
+        <span class="kicker" data-i18n="fpKicker">04B · Página Completa</span>
+        <h2 class="h2" data-i18n="fpTitle">Nuestra App</h2>
+        <p class="lead" data-i18n="fpLead">Vista completa de la experiencia RutApp y sus módulos clave.</p>
+
+        <div class="full-page-toolbar">
+          <button type="button" class="fp-mode-btn active" id="fpPosterBtn" data-i18n="fpBtnPoster">Página Completa</button>
+          <button type="button" class="fp-mode-btn" id="fpExploreBtn" data-i18n="fpBtnExplore">Explorar Módulos</button>
+        </div>
+
+        <div class="full-poster-frame">
+          <img
+            class="full-poster-img"
+            src="GEM_PHOTO_0707EDF5-F20B-4748-B841-54056CBD1756_L0_001_recent_photo_DA9EA68A-B9AA-4085-8957-E597A852BFCC.jpg"
+            alt="RutApp — Moverte por la ciudad nunca fue tan fácil · Nuestra App"
+          >
+
+          <div id="posterExplorerPanel" style="display:none;">
+            <div class="poster-hotspots">
+              <button type="button" class="spot-btn active" data-spot="0" data-i18n="sp0">Laura IA</button>
+              <button type="button" class="spot-btn" data-spot="1" data-i18n="sp1">Mapeo Inteligente</button>
+              <button type="button" class="spot-btn" data-spot="2" data-i18n="sp2">Pagos Automatizados</button>
+              <button type="button" class="spot-btn" data-spot="3" data-i18n="sp3">Emergencias SOS</button>
+              <button type="button" class="spot-btn" data-spot="4" data-i18n="sp4">Tráfico y Bloqueos</button>
+              <button type="button" class="spot-btn" data-spot="5" data-i18n="sp5">Reportes y Idiomas</button>
+            </div>
+            <div class="poster-detail-box">
+              <strong id="spotTitle">Laura IA</strong>
+              <p id="spotDesc">Asistente inteligente integrada en la app para planificar rutas, consultar saldo y guiar al pasajero.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOQUE 6: KIT EMBARCADO (BLANCO · MEDIANO) -->
+      <section id="kit" class="bg-white block-kit">
+        <span class="kicker" data-i18n="s5Kicker">05 · Unidades</span>
+        <h2 class="h2" data-i18n="s5Title">Kit Embarcado</h2>
+
+        <div class="hw-preview">
+          <img id="hwImg" src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80" alt="Hardware">
+          <div class="hw-overlay">
+            <h4 id="hwTitle" style="font-size:12.5px;font-weight:800;color:var(--cyan);">1. Tableta Central 11,0"</h4>
+            <p id="hwDesc" style="font-size:10px;margin-top:2px;">Oteeto TAB14 PRO STYLUS · Octa Core 2,0 GHz · Android 15 · 8.000 mAh · AMPS.</p>
+          </div>
+        </div>
+
+        <div class="hw-chips">
+          <button type="button" class="hw-chip active" data-hw="0" data-i18n="hwBtn0">1. Tableta</button>
+          <button type="button" class="hw-chip" data-hw="1" data-i18n="hwBtn1">2. Escáner QR</button>
+          <button type="button" class="hw-chip" data-hw="2" data-i18n="hwBtn2">3. GPS ESP32</button>
+          <button type="button" class="hw-chip" data-hw="3" data-i18n="hwBtn3">4. Cargador K34</button>
+          <button type="button" class="hw-chip" data-hw="4" data-i18n="hwBtn4">5. Cámara</button>
+          <button type="button" class="hw-chip" data-hw="5" data-i18n="hwBtn5">6. SIM 4G</button>
+        </div>
+
+        <div class="sem-row">
+          <div class="sem" data-i18n="semGreen"><span class="dot" style="background:#22c55e;"></span>Verde: Habilitada</div>
+          <div class="sem" data-i18n="semYellow"><span class="dot" style="background:#eab308;"></span>Amarillo: &lt; 30 días</div>
+          <div class="sem" data-i18n="semRed"><span class="dot" style="background:#ef4444;"></span>Rojo: Inhabilitada</div>
+        </div>
+      </section>
+
+      <!-- BLOQUE 7: PARADAS INTELIGENTES + VISOR TÓTEM + GALERÍA + FLUJO (AZUL · EL MÁS LARGO) -->
+      <section id="paradas" class="bg-blue block-stops">
+        <span class="kicker" data-i18n="s6Kicker">06 · Infraestructura Urbana</span>
+        <h2 class="h2" data-i18n="s6Title">Paradas y Tótems</h2>
+        <p class="lead" data-i18n="s6Lead">Explora los despliegues urbanos del tótem, cambia de modo o prueba NFC y SOS.</p>
+
+        <div class="totem-stage">
+          <div class="totem-frame">
+            <div class="totem-screen-box">
+              <img id="modeImg" src="GEM_PHOTO_7D110BEC-CDDF-4B02-99FF-D2E5F0301913_L0_001_9C9762BB-BC9D-4FB0-B58D-EB31CC598BBB_IMG_5305.jpeg" alt="Pantalla del Tótem">
+            </div>
+            <div class="totem-controls-row">
+              <button type="button" class="t-mini-btn t-nfc-btn" id="totemNfcBtn">NFC</button>
+              <button type="button" class="t-mini-btn t-sos-btn" id="totemSosBtn">SOS</button>
+            </div>
+            <div class="totem-pedestal"></div>
+          </div>
+
+          <div>
+            <div class="mode-switch">
+              <button type="button" class="mode-btn active" data-mode="reposo" data-i18n="modeIdleBtn">Reposo</button>
+              <button type="button" class="mode-btn" data-mode="transicion" data-i18n="modeTransBtn">Transición</button>
+              <button type="button" class="mode-btn" data-mode="interactivo" data-i18n="modeIntBtn">Interactivo</button>
+            </div>
+
+            <div id="modeTitle" style="font-size:11.5px;font-weight:800;color:var(--cyan);margin-bottom:3px;">Modo Reposo</div>
+            <p id="modeDesc" style="font-size:9.8px;color:#e2e8f0;line-height:1.35;">Pantalla completa mostrando publicidad y generando ingresos comerciales para autosustento.</p>
+            <div class="totem-feedback" id="totemFeedback">Tótem en espera · Modo DOOH</div>
+          </div>
+        </div>
+
+        <div class="scene-switcher-card">
+          <div class="scene-thumbs">
+            <button type="button" class="scene-thumb-btn active" data-scene="0">
+              <img src="GEM_PHOTO_7D110BEC-CDDF-4B02-99FF-D2E5F0301913_L0_001_9C9762BB-BC9D-4FB0-B58D-EB31CC598BBB_IMG_5305.jpeg" alt="Plaza Francia">
+              <span data-i18n="sc1Lbl">Plaza Francia</span>
+            </button>
+            <button type="button" class="scene-thumb-btn" data-scene="1">
+              <img src="GEM_PHOTO_F82924B2-7DC3-4996-B24E-C3767464E6A5_L0_001_505D829F-216E-4DE2-8279-F1CA5B7318BD_IMG_5311.jpeg" alt="Vía y Transporte">
+              <span data-i18n="sc2Lbl">Corredor Vial</span>
+            </button>
+            <button type="button" class="scene-thumb-btn" data-scene="2">
+              <img src="GEM_PHOTO_48A80060-7618-4BC9-8284-13446D679420_L0_001_242BF30C-3112-41E3-BAD3-D73AFD2A8488_IMG_5310.jpeg" alt="Plaza de Los Símbolos">
+              <span data-i18n="sc3Lbl">Plaza Símbolos</span>
+            </button>
+          </div>
+          <div class="scene-caption" id="sceneCaptionText">
+            <strong>Plaza Francia (Chacao):</strong> Tótem de pie en espacio peatonal con saludo IA, rutas/BUS y eventos cercanos.
+          </div>
+        </div>
+
+        <div class="mobility-banner-card">
+          <img class="mobility-banner-img" src="GEM_PHOTO_A2A8B8D3-CC69-41F4-966A-93A480276612_L0_001_recent_photo_E1BB1112-FD91-427F-BABE-E87F9CDA8B13.jpg" alt="Tú movilidad es nuestro trabajo">
+          <div class="mobility-banner-body">
+            <div class="mobility-banner-title" data-i18n="mobTitle">TÚ MOVILIDAD ES NUESTRO TRABAJO</div>
+            <div class="mobility-flow-grid">
+              <div class="m-step">
+                <strong data-i18n="m1T">Modo Reposo</strong>
+                <span data-i18n="m1D">Pantalla completa con publicidad para autosustento.</span>
+              </div>
+              <div class="m-step">
+                <strong data-i18n="m2T">Transición</strong>
+                <span data-i18n="m2D">Proximidad inteligente con sensores y visión computacional.</span>
+              </div>
+              <div class="m-step">
+                <strong data-i18n="m3T">Interactivo + QR</strong>
+                <span data-i18n="m3D">“¡Hola! ¿A dónde quieres ir hoy?” Sesión privada y QR indefinido.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="type-row">
+          <div class="type-card active" data-type="0">
+            <strong data-i18n="type1T">Tótem</strong>
+            <span data-i18n="type1D">1,60–1,75 m</span>
+          </div>
+          <div class="type-card" data-type="1">
+            <strong data-i18n="type2T">Poste</strong>
+            <span data-i18n="type2D">Sin obra civil</span>
+          </div>
+          <div class="type-card" data-type="2">
+            <strong data-i18n="type3T">Empotrado</strong>
+            <span data-i18n="type3D">Metro y fachadas</span>
+          </div>
+        </div>
+
+        <div class="totem-detail-banner" id="typeDetailText">
+          <strong>Tótem Interactivo (Standalone):</strong> 1,60–1,75 m de alto, base de 60×60 cm con pernos anti-robo y bordes curvos laterales de privacidad.
+        </div>
+
+        <div class="infra-pills">
+          <div class="infra-box"><strong data-i18n="inf1T">Mini-UPS</strong><span data-i18n="inf1D">Respaldo eléctrico</span></div>
+          <div class="infra-box"><strong data-i18n="inf2T">Power-Only</strong><span data-i18n="inf2D">Anti juice-jacking</span></div>
+          <div class="infra-box"><strong data-i18n="inf3T">SOS 1 GB</strong><span data-i18n="inf3D">Movilnet / Digitel / Movistar</span></div>
+        </div>
+      </section>
+
+      <!-- BLOQUE 8: CONVERGENCIA (BLANCO · CORTO) -->
+      <section class="bg-white block-flow">
+        <span class="kicker" data-i18n="s7Kicker">07 · Convergencia</span>
+        <h2 class="h2" data-i18n="s7Title">Ciclo Completo</h2>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-num">1</span>
+            <h4 data-i18n="st1T">En la acera</h4>
+            <p data-i18n="st1D">Ruta, saldo/carga y llegada real.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">2</span>
+            <h4 data-i18n="st2T">Al abordar</h4>
+            <p data-i18n="st2D">QR offline o NFC en &lt; 0,8 s.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">3</span>
+            <h4 data-i18n="st3T">En trayecto</h4>
+            <p data-i18n="st3D">GPS, cámara y protocolo SOS.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">4</span>
+            <h4 data-i18n="st4T">Al cierre</h4>
+            <p data-i18n="st4D">Liquidación, subsidio y datos.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- FOOTER -->
+      <footer class="footer">
+        <div class="footer-copy" data-i18n="copy">© 2026 RutApp. Todos los derechos reservados.</div>
+        <div class="footer-brand">
+          <svg width="24" height="18" viewBox="0 0 110 85" fill="none">
+            <path d="M22 65L35 16H64C76 16 83 22 81 33C79 42 71 48 59 49L73 66H56L44 50H37L33 65H22ZM40 39H57C63 39 67 36 68 31C69 27 65 25 59 25H44L40 39Z" fill="#18273e"/>
+            <circle cx="92" cy="36" r="6.5" fill="#18273e"/>
+            <path d="M12 74C32 63 62 63 94 72" stroke="#18273e" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+          <span data-i18n="tag">TU RUTA, TU RITMO, TU CIUDAD</span>
+        </div>
+      </footer>
+
+    </main>
+
+    <div class="device-home-bar"></div>
+  </div>
+
+  <script>
+    let currentLang = 'es';
+    let currentAppIndex = 0;
+    let currentSpotIndex = 0;
+    let currentHwIndex = 0;
+    let currentModeKey = 'reposo';
+    let currentSceneIndex = 0;
+    let currentTypeIndex = 0;
+    let currentPax = 1;
+    let balance = 2450;
+    let fareIndex = 0;
+    const fares = [40, 20, 0];
+    const fareNames = ['Pasaje Bs. 40', 'Estudiantil Bs. 20', 'Pase Digno Bs. 0'];
+
+    const sceneImgs = [
+      'GEM_PHOTO_7D110BEC-CDDF-4B02-99FF-D2E5F0301913_L0_001_9C9762BB-BC9D-4FB0-B58D-EB31CC598BBB_IMG_5305.jpeg',
+      'GEM_PHOTO_F82924B2-7DC3-4996-B24E-C3767464E6A5_L0_001_505D829F-216E-4DE2-8279-F1CA5B7318BD_IMG_5311.jpeg',
+      'GEM_PHOTO_48A80060-7618-4BC9-8284-13446D679420_L0_001_242BF30C-3112-41E3-BAD3-D73AFD2A8488_IMG_5310.jpeg'
+    ];
+
+    const i18n = {
+      es: {
+        heroBadge: 'Ecosistema Integral', heroTitle: 'TU RUTA<br>TU RITMO<br>TU CIUDAD',
+        heroSub: 'Acera y vía sincronizadas en tiempo real.',
+        pillEco: 'Ecosistema', pillBen: 'Beneficios', pillApp: 'App', pillFullApp: 'Página App', pillKit: 'Unidades', pillStops: 'Tótems',
+        appGreet: '¡Hola, Carlos!', appBalLbl: 'SALDO', appTopup: '+500', appPay: 'Pagar pasaje', appPlan: 'Ver ETA',
+        s1Kicker: '01 · Definición', s1Title: 'Vía y Acera Conectadas',
+        s1Lead: 'Unificamos el autobús, el mobiliario urbano y la app bajo una plataforma Offline-First con validación criptográfica.',
+        sidewalk: 'En la Acera', road: 'En la Vía', core: 'Núcleo Digital',
+        kpi1: 'Validación QR', kpi2: 'Ciclo Objetivo', kpi3: 'Rutas en Mapa',
+        s2Kicker: '02 · Impacto', s2Title: 'Menos Espera, Más Rotación',
+        imp1T: 'Adiós a las colas', imp1D: 'El efectivo retiene 3,5–5 min; RutApp valida en &lt; 0,8 s.',
+        imp2T: 'Ciclos más ágiles', imp2D: 'De 90–145 min en hora pico hacia 45–60 min.',
+        imp3T: 'Intermodalidad', imp3D: 'Integra Metro/BRT con rutas superficiales reales.',
+        imp4T: 'Datos abiertos', imp4D: 'Estadísticas anonimizadas para decisiones urbanas.',
+        s3Kicker: '03 · Propuesta de Valor', s3Title: 'Beneficios por Actor',
+        tab1: 'Pasajeros', tab2: 'Choferes', tab3: 'Comercios', tab4: 'Ciudad',
+        b1_1: '<strong>Cero recargo:</strong> Pago exacto sin efectivo ni cambio.',
+        b1_2: '<strong>Cero Rebote social:</strong> 50% descuento estudiantil y 100% exoneración adulto mayor / discapacidad.',
+        b1_3: '<strong>Inclusión:</strong> Guía por voz/vibración, NFC Pase Digno y Botón SOS.',
+        b2_1: '<strong>100% tarifa garantizada:</strong> Subsidios sociales registrados para compensación formal.',
+        b2_2: '<strong>Split payment:</strong> Liquidación digital entre propietario, avance y línea.',
+        b2_3: '<strong>Incentivos:</strong> Niveles Bronce, Plata, Oro y Diamante.',
+        b3_1: '<strong>Publicidad hiperlocal:</strong> Promociones en paradas cercanas durante la espera.',
+        b4_1: '<strong>Autosostenible:</strong> Microcomisión (2%–3%) y DOOH sin carga al presupuesto.',
+        b4_2: '<strong>Auditoría real:</strong> Flota habilitada y subsidios verificados.',
+        s4Kicker: '04 · App PWA', s4Title: 'Visor de la App', s4Lead: 'Pulsa cada función para verla dentro del teléfono:',
+        f1T: '🗺️ Rutas y ETA', f2T: '💳 Billetera en Bs.', f3T: '🔐 QR Dinámico Offline',
+        f4T: '🪪 Pase Digno NFC', f5T: '🎧 Voz y Vibración', f6T: '🚨 Reportes y SOS',
+        appItems: [
+          { badge: 'PWA · MAPAS', title: 'Rutas y ETA', desc: 'OpenStreetMap + PostGIS (GTFS) con tiempos reales y desvíos.', extra: 'Unidad en 4 min · Ruta activa' },
+          { badge: 'PWA · WALLET', title: 'Billetera en Bs.', desc: 'Recarga por Pago Móvil (C2P) o transferencia con historial.', extra: 'C2P instantáneo · Sin comisiones' },
+          { badge: 'PWA · < 0,8 S', title: 'QR Dinámico Offline', desc: 'Firma Ed25519 cada 30 s. Funciona sin internet.', extra: 'Token Ed25519 · Rotación 30s' },
+          { badge: 'NFC · INCLUSIÓN', title: 'Pase Digno NFC', desc: 'Carnet físico inclusivo para usuarios sin smartphone.', extra: '100% exonerado / 50% estudiante' },
+          { badge: 'ACCESIBILIDAD', title: 'Voz y Vibración', desc: 'Guía discreta sin exponer el teléfono en la calle.', extra: 'Audio + patrón háptico activo' },
+          { badge: 'SEGURIDAD', title: 'Reportes y SOS', desc: 'Alertas viales colaborativas y protocolo Código Rojo.', extra: 'Canal SOS 1 GB listo' }
+        ],
+        fpKicker: '04B · Página Completa', fpTitle: 'Nuestra App',
+        fpLead: 'Vista completa de la experiencia RutApp y sus módulos clave.',
+        fpBtnPoster: 'Página Completa', fpBtnExplore: 'Explorar Módulos',
+        sp0: 'Laura IA', sp1: 'Mapeo Inteligente', sp2: 'Pagos Automatizados',
+        sp3: 'Emergencias SOS', sp4: 'Tráfico y Bloqueos', sp5: 'Reportes y Idiomas',
+        spotItems: [
+          { title: 'Laura IA', desc: 'Asistente inteligente integrada en la app para planificar rutas, consultar saldo y guiar al pasajero.' },
+          { title: 'Mapeo Inteligente', desc: 'Búsqueda de rutas, paradas y unidades en vivo (como U-01) con planificación rápida.' },
+          { title: 'Pagos Automatizados', desc: 'Saldo disponible en Bs. con recarga inmediata y validación ágil de pasajes.' },
+          { title: 'Botón de Emergencias SOS', desc: 'Acceso directo a asistencia urgente y eventos promocionales cercanos.' },
+          { title: 'Lectura de Tráfico y Bloqueos Rurales en Tiempo Real', desc: 'Información actualizada sobre congestión vial y bloqueos en rutas urbanas y rurales.' },
+          { title: 'Reportes de Ocurrencias y Panel de Idiomas', desc: 'Reporte comunitario de incidencias en vía y selector multi-idioma para adaptarse al usuario.' }
+        ],
+        s5Kicker: '05 · Unidades', s5Title: 'Kit Embarcado',
+        hwBtn0: '1. Tableta', hwBtn1: '2. Escáner QR', hwBtn2: '3. GPS ESP32', hwBtn3: '4. Cargador K34', hwBtn4: '5. Cámara', hwBtn5: '6. SIM 4G',
+        semGreen: '<span class="dot" style="background:#22c55e;"></span>Verde: Habilitada',
+        semYellow: '<span class="dot" style="background:#eab308;"></span>Amarillo: &lt; 30 días',
+        semRed: '<span class="dot" style="background:#ef4444;"></span>Rojo: Inhabilitada',
+        hwList: [
+          { title: '1. Tableta Central 11,0"', desc: 'Oteeto TAB14 PRO STYLUS · Octa Core 2,0 GHz · Android 15 · 8.000 mAh · AMPS.' },
+          { title: '2. Escáner QR/2D Bluetooth', desc: 'Lectura inalámbrica (< 0,8 s) de QR dinámicos y pases físicos.' },
+          { title: '3. Módulo GPS (ESP32 + u-blox)', desc: 'ESP32 DevKit V1 + NEO-M8N con antena externa y caja estanca.' },
+          { title: '4. Cargador Vehicular K34 (35W)', desc: 'Visor de voltaje, portafusible y cable USB-C trenzado para tableta y GPS.' },
+          { title: '5. Cámara Interior de Seguridad', desc: 'MicroSD High Endurance (64–128 GB), fuente dedicada y cable 3 m.' },
+          { title: '6. Conectividad Móvil (SIM)', desc: 'SIM activa Movilnet para telemetría MQTT/JSON y sincronización.' }
+        ],
+        s6Kicker: '06 · Infraestructura Urbana', s6Title: 'Paradas y Tótems',
+        s6Lead: 'Explora los despliegues urbanos del tótem, cambia de modo o prueba NFC y SOS.',
+        modeIdleBtn: 'Reposo', modeTransBtn: 'Transición', modeIntBtn: 'Interactivo',
+        modeList: {
+          reposo: { title: 'Modo Reposo', desc: 'Pantalla completa mostrando publicidad y generando ingresos comerciales para autosustento.', fb: 'Tótem en espera · Modo DOOH' },
+          transicion: { title: 'Transición', desc: 'Detección de proximidad inteligente mediante sensores y visión computacional.', fb: 'Proximidad detectada · Activando IA' },
+          interactivo: { title: 'Modo Interactivo', desc: 'La IA pausa la pauta y saluda: “¡Hola! ¿A dónde quieres ir hoy?”. Al alejarse, la sesión se destruye por privacidad + QR de ruta.', fb: 'IA activa · ¡Escanea y guarda tu ruta!' }
+        },
+        sc1Lbl: 'Plaza Francia', sc2Lbl: 'Corredor Vial', sc3Lbl: 'Plaza Símbolos',
+        sceneCaptions: [
+          '<strong>Plaza Francia (Chacao):</strong> Tótem de pie en espacio peatonal con saludo IA, rutas/BUS y eventos cercanos.',
+          '<strong>Corredor Vial y Transporte:</strong> Integración en acera junto a paradas activas, buses y señalización urbana.',
+          '<strong>Plaza de Los Símbolos:</strong> Despliegue en plaza cívica con consulta de rutas y cartelera de eventos cercanos.'
+        ],
+        mobTitle: 'TÚ MOVILIDAD ES NUESTRO TRABAJO',
+        m1T: 'Modo Reposo', m1D: 'Pantalla completa con publicidad para autosustento.',
+        m2T: 'Transición', m2D: 'Proximidad inteligente con sensores y visión computacional.',
+        m3T: 'Interactivo + QR', m3D: '“¡Hola! ¿A dónde quieres ir hoy?” Sesión privada y QR indefinido.',
+        type1T: 'Tótem', type1D: '1,60–1,75 m',
+        type2T: 'Poste', type2D: 'Sin obra civil',
+        type3T: 'Empotrado', type3D: 'Metro y fachadas',
+        typeDetails: [
+          '<strong>Tótem Interactivo (Standalone):</strong> 1,60–1,75 m de alto, base de 60×60 cm con pernos anti-robo y bordes curvos laterales de privacidad.',
+          '<strong>Modelo de Poste:</strong> Adosado sin obra civil a alumbrado público con abrazaderas de acero inoxidable.',
+          '<strong>Modelo Empotrado:</strong> Chasis ultraplano para fachadas comerciales, Metro, terminales y pasillos.'
+        ],
+        inf1T: 'Mini-UPS', inf1D: 'Respaldo eléctrico',
+        inf2T: 'Power-Only', inf2D: 'Anti juice-jacking',
+        inf3T: 'SOS 1 GB', inf3D: 'Movilnet / Digitel / Movistar',
+        s7Kicker: '07 · Convergencia', s7Title: 'Ciclo Completo',
+        st1T: 'En la acera', st1D: 'Ruta, saldo/carga y llegada real.',
+        st2T: 'Al abordar', st2D: 'QR offline o NFC en &lt; 0,8 s.',
+        st3T: 'En trayecto', st3D: 'GPS, cámara y protocolo SOS.',
+        st4T: 'Al cierre', st4D: 'Liquidación, subsidio y datos.',
+        copy: '© 2026 RutApp. Todos los derechos reservados.', tag: 'TU RUTA, TU RITMO, TU CIUDAD'
+      },
+      en: {
+        heroBadge: 'Integrated Ecosystem', heroTitle: 'YOUR ROUTE<br>YOUR RHYTHM<br>YOUR CITY',
+        heroSub: 'Sidewalk and road synced in real time.',
+        pillEco: 'Ecosystem', pillBen: 'Benefits', pillApp: 'App', pillFullApp: 'App Page', pillKit: 'Units', pillStops: 'Totems',
+        appGreet: 'Hello, Carlos!', appBalLbl: 'BALANCE', appTopup: '+500', appPay: 'Pay fare', appPlan: 'See ETA',
+        s1Kicker: '01 · Definition', s1Title: 'Road & Sidewalk Connected',
+        s1Lead: 'We unify buses, street furniture, and the app under one Offline-First platform with cryptographic validation.',
+        sidewalk: 'Sidewalk', road: 'Road', core: 'Digital Core',
+        kpi1: 'QR Validation', kpi2: 'Target Cycle', kpi3: 'Mapped Routes',
+        s2Kicker: '02 · Impact', s2Title: 'Less Wait, More Rotation',
+        imp1T: 'No cash delays', imp1D: 'Cash takes 3.5–5 min; RutApp validates in &lt; 0.8 s.',
+        imp2T: 'Faster cycles', imp2D: 'From 90–145 min peak cycles down to 45–60 min.',
+        imp3T: 'Intermodality', imp3D: 'Links Metro/BRT with surface routes.',
+        imp4T: 'Open data', imp4D: 'Anonymized stats for urban planning.',
+        s3Kicker: '03 · Value Proposition', s3Title: 'Benefits by Role',
+        tab1: 'Riders', tab2: 'Drivers', tab3: 'Merchants', tab4: 'City',
+        b1_1: '<strong>Zero surcharge:</strong> Exact digital payment with no cash.',
+        b1_2: '<strong>Zero social rejection:</strong> 50% student discount and 100% senior / disability waiver.',
+        b1_3: '<strong>Inclusion:</strong> Voice/vibration guide, NFC Pase Digno, and SOS.',
+        b2_1: '<strong>100% fare covered:</strong> Social differentials logged for compensation.',
+        b2_2: '<strong>Split payment:</strong> Digital payout across owner, driver, and line.',
+        b2_3: '<strong>Incentives:</strong> Bronze, Silver, Gold, and Diamond tiers.',
+        b3_1: '<strong>Hyperlocal ads:</strong> Nearby stop screens during wait times.',
+        b4_1: '<strong>Self-sustaining:</strong> 2%–3% micro-fee and DOOH ads.',
+        b4_2: '<strong>Real audit:</strong> Licensed fleet and verified subsidies.',
+        s4Kicker: '04 · PWA App', s4Title: 'App Viewer', s4Lead: 'Tap a feature to inspect it inside the phone:',
+        f1T: '🗺️ Routes & ETA', f2T: '💳 Bs. Wallet', f3T: '🔐 Offline QR',
+        f4T: '🪪 NFC Pase Digno', f5T: '🎧 Voice & Haptics', f6T: '🚨 Reports & SOS',
+        appItems: [
+          { badge: 'PWA · MAPS', title: 'Routes & ETA', desc: 'OpenStreetMap + PostGIS (GTFS) with live ETA and detours.', extra: 'Bus in 4 min · Route live' },
+          { badge: 'PWA · WALLET', title: 'Bs. Wallet', desc: 'Top up via Pago Móvil (C2P) or transfer with history.', extra: 'Instant C2P · Zero fees' },
+          { badge: 'PWA · < 0.8 S', title: 'Offline QR', desc: 'Ed25519 signature every 30 s. Works offline.', extra: 'Ed25519 token · 30s rotation' },
+          { badge: 'NFC · ACCESS', title: 'NFC Pase Digno', desc: 'Physical card for riders without a smartphone.', extra: '100% waiver / 50% student' },
+          { badge: 'ACCESSIBILITY', title: 'Voice & Haptics', desc: 'Discreet guidance without exposing your phone.', extra: 'Audio + haptic cue active' },
+          { badge: 'SAFETY', title: 'Reports & SOS', desc: 'Road alerts and Código Rojo emergency protocol.', extra: 'SOS 1 GB link ready' }
+        ],
+        fpKicker: '04B · Full Page', fpTitle: 'Our App',
+        fpLead: 'Full-page view of the RutApp experience and core modules.',
+        fpBtnPoster: 'Full Page', fpBtnExplore: 'Explore Modules',
+        sp0: 'Laura AI', sp1: 'Smart Mapping', sp2: 'Automated Payments',
+        sp3: 'SOS Emergency', sp4: 'Traffic & Rural Blocks', sp5: 'Reports & Languages',
+        spotItems: [
+          { title: 'Laura AI', desc: 'Built-in AI assistant to plan trips, check balances, and guide riders.' },
+          { title: 'Smart Mapping', desc: 'Route, stop, and live unit lookup (such as U-01) with quick trip planning.' },
+          { title: 'Automated Payments', desc: 'Available Bs. balance with quick top-ups and fast fare validation.' },
+          { title: 'SOS Emergency Button', desc: 'Direct emergency assistance along with nearby promotional events.' },
+          { title: 'Real-Time Traffic & Rural Block Reads', desc: 'Live updates on congestion and road closures across urban and rural corridors.' },
+          { title: 'Incident Reports & Language Panel', desc: 'Community occurrence reports and multi-language switcher.' }
+        ],
+        s5Kicker: '05 · Units', s5Title: 'On-Board Kit',
+        hwBtn0: '1. Tablet', hwBtn1: '2. QR Scanner', hwBtn2: '3. GPS ESP32', hwBtn3: '4. K34 Charger', hwBtn4: '5. Camera', hwBtn5: '6. 4G SIM',
+        semGreen: '<span class="dot" style="background:#22c55e;"></span>Green: Active',
+        semYellow: '<span class="dot" style="background:#eab308;"></span>Yellow: &lt; 30 days',
+        semRed: '<span class="dot" style="background:#ef4444;"></span>Red: Disabled',
+        hwList: [
+          { title: '1. 11.0" Driver Tablet', desc: 'Oteeto TAB14 PRO STYLUS · Octa Core 2.0 GHz · Android 15 · 8,000 mAh · AMPS.' },
+          { title: '2. Bluetooth QR/2D Scanner', desc: 'Wireless scan (< 0.8 s) for dynamic QR and passes.' },
+          { title: '3. GPS Module (ESP32 + u-blox)', desc: 'ESP32 DevKit V1 + NEO-M8N with external antenna & sealed box.' },
+          { title: '4. K34 Vehicle Charger (35W)', desc: 'Voltage display, inline fuse, and braided USB-C cable.' },
+          { title: '5. Interior Security Camera', desc: 'High Endurance MicroSD (64–128 GB), dedicated line & 3 m cable.' },
+          { title: '6. Mobile Connectivity (SIM)', desc: 'Active Movilnet SIM for MQTT/JSON telemetry and sync.' }
+        ],
+        s6Kicker: '06 · Urban Infrastructure', s6Title: 'Smart Stops & Totems',
+        s6Lead: 'Explore urban totem deployments, switch modes, or test NFC and SOS.',
+        modeIdleBtn: 'Idle', modeTransBtn: 'Transition', modeIntBtn: 'Interactive',
+        modeList: {
+          reposo: { title: 'Idle Mode', desc: 'Full-screen ads generating commercial revenue to self-fund the network.', fb: 'Totem standby · DOOH mode' },
+          transicion: { title: 'Transition', desc: 'Smart proximity detection using sensors and computer vision.', fb: 'Proximity sensed · Waking AI' },
+          interactivo: { title: 'Interactive Mode', desc: 'AI pauses ads and greets: “Hello! Where to today?”. Session wipes on exit for privacy + QR route save.', fb: 'AI active · Scan & save route!' }
+        },
+        sc1Lbl: 'Francia Sq.', sc2Lbl: 'Road Corridor', sc3Lbl: 'Symbols Sq.',
+        sceneCaptions: [
+          '<strong>Plaza Francia (Chacao):</strong> Standalone totem in pedestrian plaza with AI greeting, bus routes, and local events.',
+          '<strong>Road & Transit Corridor:</strong> Sidewalk placement alongside active transit routes, buses, and urban signage.',
+          '<strong>Plaza de Los Símbolos:</strong> Civic plaza installation with route lookup and nearby event listings.'
+        ],
+        mobTitle: 'YOUR MOBILITY IS OUR WORK',
+        m1T: 'Idle Mode', m1D: 'Full-screen ads to self-fund the system.',
+        m2T: 'Transition', m2D: 'Proximity detection via sensors & computer vision.',
+        m3T: 'Interactive + QR', m3D: '“Hello! Where to today?” Private session & saved QR.',
+        type1T: 'Totem', type1D: '1.60–1.75 m',
+        type2T: 'Pole', type2D: 'No civil works',
+        type3T: 'Wall', type3D: 'Metro & facades',
+        typeDetails: [
+          '<strong>Interactive Totem (Standalone):</strong> 1.60–1.75 m tall, 60×60 cm base with anti-theft bolts and curved privacy edges.',
+          '<strong>Pole Model:</strong> Mounted on street poles with stainless steel clamps for narrow sidewalks.',
+          '<strong>Wall Model:</strong> Ultra-thin chassis for commercial facades, Metro, terminals, and corridors.'
+        ],
+        inf1T: 'Mini-UPS', inf1D: 'Power backup',
+        inf2T: 'Power-Only', inf2D: 'Anti juice-jacking',
+        inf3T: 'SOS 1 GB', inf3D: 'Movilnet / Digitel / Movistar',
+        s7Kicker: '07 · Convergence', s7Title: 'Full Cycle',
+        st1T: 'On sidewalk', st1D: 'Route, wallet/charge & live ETA.',
+        st2T: 'At boarding', st2D: 'Offline QR or NFC in &lt; 0.8 s.',
+        st3T: 'In transit', st3D: 'GPS, camera & SOS protocol.',
+        st4T: 'At close', st4D: 'Payout, subsidy & open data.',
+        copy: '© 2026 RutApp. All rights reserved.', tag: 'YOUR ROUTE, YOUR RHYTHM, YOUR CITY'
+      },
+      pt: {
+        heroBadge: 'Ecossistema Integral', heroTitle: 'SUA ROTA<br>SEU RITMO<br>SUA CIDADE',
+        heroSub: 'Calçada e via sincronizadas em tempo real.',
+        pillEco: 'Ecossistema', pillBen: 'Benefícios', pillApp: 'App', pillFullApp: 'Página App', pillKit: 'Unidades', pillStops: 'Totens',
+        appGreet: 'Olá, Carlos!', appBalLbl: 'SALDO', appTopup: '+500', appPay: 'Pagar', appPlan: 'Ver ETA',
+        s1Kicker: '01 · Definição', s1Title: 'Via e Calçada Conectadas',
+        s1Lead: 'Unificamos ônibus, mobiliário urbano e app em uma plataforma Offline-First com validação criptográfica.',
+        sidewalk: 'Calçada', road: 'Via', core: 'Núcleo Digital',
+        kpi1: 'Validação QR', kpi2: 'Ciclo Alvo', kpi3: 'Rotas no Mapa',
+        s2Kicker: '02 · Impacto', s2Title: 'Menos Espera, Mais Rotação',
+        imp1T: 'Fim das filas', imp1D: 'Dinheiro segura 3,5–5 min; RutApp valida em &lt; 0,8 s.',
+        imp2T: 'Ciclos ágeis', imp2D: 'De 90–145 min de pico para 45–60 min.',
+        imp3T: 'Intermodalidade', imp3D: 'Integra Metrô/BRT e linhas de superfície.',
+        imp4T: 'Dados abertos', imp4D: 'Estatísticas anonimizadas para a cidade.',
+        s3Kicker: '03 · Proposta de Valor', s3Title: 'Benefícios por Perfil',
+        tab1: 'Passageiros', tab2: 'Motoristas', tab3: 'Comércios', tab4: 'Cidade',
+        b1_1: '<strong>Zero taxa extra:</strong> Pagamento exato sem dinheiro.',
+        b1_2: '<strong>Zero rejeição social:</strong> 50% estudante e 100% idoso / PcD.',
+        b1_3: '<strong>Inclusão:</strong> Voz/vibração, NFC Pase Digno e Botão SOS.',
+        b2_1: '<strong>100% tarifa:</strong> Subsídios sociais registrados para compensação.',
+        b2_2: '<strong>Split payment:</strong> Repasse digital entre dono, turno e linha.',
+        b2_3: '<strong>Incentivos:</strong> Níveis Bronze, Prata, Ouro e Diamante.',
+        b3_1: '<strong>Mídia hiperlocal:</strong> Telas próximas durante a espera.',
+        b4_1: '<strong>Autossustentável:</strong> Microtaxa (2%–3%) e DOOH.',
+        b4_2: '<strong>Auditoria real:</strong> Frota regularizada e subsídios medidos.',
+        s4Kicker: '04 · App PWA', s4Title: 'Visor do App', s4Lead: 'Toque em cada função para ver no telefone:',
+        f1T: '🗺️ Rotas e ETA', f2T: '💳 Carteira Bs.', f3T: '🔐 QR Offline',
+        f4T: '🪪 NFC Pase Digno', f5T: '🎧 Voz e Vibração', f6T: '🚨 Alertas e SOS',
+        appItems: [
+          { badge: 'PWA · MAPAS', title: 'Rotas e ETA', desc: 'OpenStreetMap + PostGIS (GTFS) com chegada real e desvios.', extra: 'Ônibus em 4 min · Rota ativa' },
+          { badge: 'PWA · WALLET', title: 'Carteira Bs.', desc: 'Recarga via Pago Móvil (C2P) ou transferência com histórico.', extra: 'C2P imediato · Sem taxa' },
+          { badge: 'PWA · < 0,8 S', title: 'QR Offline', desc: 'Assinatura Ed25519 a cada 30 s. Funciona sem rede.', extra: 'Token Ed25519 · Giro 30s' },
+          { badge: 'NFC · INCLUSÃO', title: 'NFC Pase Digno', desc: 'Cartão físico para quem não tem smartphone.', extra: '100% isento / 50% estudante' },
+          { badge: 'ACESSIBILIDADE', title: 'Voz e Vibração', desc: 'Orientação discreta sem expor o celular.', extra: 'Áudio + vibração ativos' },
+          { badge: 'SEGURANÇA', title: 'Alertas e SOS', desc: 'Avisos viários e protocolo Código Rojo.', extra: 'Canal SOS 1 GB pronto' }
+        ],
+        fpKicker: '04B · Página Completa', fpTitle: 'Nosso App',
+        fpLead: 'Visualização em página completa da experiência RutApp e seus módulos.',
+        fpBtnPoster: 'Página Completa', fpBtnExplore: 'Explorar Módulos',
+        sp0: 'Laura IA', sp1: 'Mapeamento Inteligente', sp2: 'Pagamentos Automatizados',
+        sp3: 'Emergências SOS', sp4: 'Tráfego e Bloqueios', sp5: 'Ocorrências e Idiomas',
+        spotItems: [
+          { title: 'Laura IA', desc: 'Assistente inteligente integrada para planejar rotas, consultar saldo e orientar.' },
+          { title: 'Mapeamento Inteligente', desc: 'Busca de rotas, paradas e unidades ao vivo (como U-01) com planejamento.' },
+          { title: 'Pagamentos Automatizados', desc: 'Saldo disponível em Bs. com recarga rápida e validação ágil.' },
+          { title: 'Botão de Emergências SOS', desc: 'Acesso direto a suporte emergencial e eventos promocionais próximos.' },
+          { title: 'Leitura de Tráfego e Bloqueios Rurais em Tempo Real', desc: 'Atualizações ao vivo sobre trânsito e bloqueios em vias urbanas e rurais.' },
+          { title: 'Reportes de Ocorrências e Painel de Idiomas', desc: 'Relatos da comunidade e seletor de idiomas no app.' }
+        ],
+        s5Kicker: '05 · Unidades', s5Title: 'Kit Embarcado',
+        hwBtn0: '1. Tablet', hwBtn1: '2. Leitor QR', hwBtn2: '3. GPS ESP32', hwBtn3: '4. Carregador K34', hwBtn4: '5. Câmera', hwBtn5: '6. SIM 4G',
+        semGreen: '<span class="dot" style="background:#22c55e;"></span>Verde: Ativo',
+        semYellow: '<span class="dot" style="background:#eab308;"></span>Amarelo: &lt; 30 dias',
+        semRed: '<span class="dot" style="background:#ef4444;"></span>Vermelho: Inativo',
+        hwList: [
+          { title: '1. Tablet Central 11,0"', desc: 'Oteeto TAB14 PRO STYLUS · Octa Core 2,0 GHz · Android 15 · 8.000 mAh · AMPS.' },
+          { title: '2. Leitor QR/2D Bluetooth', desc: 'Leitura sem fio (< 0,8 s) de QR dinâmicos e cartões.' },
+          { title: '3. Módulo GPS (ESP32 + u-blox)', desc: 'ESP32 DevKit V1 + NEO-M8N com antena externa e caixa selada.' },
+          { title: '4. Carregador Veicular K34 (35W)', desc: 'Visor de voltagem, fusível e cabo USB-C trançado.' },
+          { title: '5. Câmera Interna', desc: 'MicroSD High Endurance (64–128 GB), fonte dedicada e cabo 3 m.' },
+          { title: '6. Conectividade Móvel (SIM)', desc: 'SIM Movilnet ativa para telemetria MQTT/JSON e sincronia.' }
+        ],
+        s6Kicker: '06 · Infraestrutura Urbana', s6Title: 'Pontos e Totens',
+        s6Lead: 'Explore os totens em cenários urbanos, mude o modo ou teste NFC e SOS.',
+        modeIdleBtn: 'Repouso', modeTransBtn: 'Transição', modeIntBtn: 'Interativo',
+        modeList: {
+          reposo: { title: 'Modo Repouso', desc: 'Tela cheia com publicidade gerando receita comercial para autossustento.', fb: 'Totem em espera · Modo DOOH' },
+          transicion: { title: 'Transição', desc: 'Detecção de proximidade inteligente com sensores e visão computacional.', fb: 'Proximidade detectada · IA ativa' },
+          interactivo: { title: 'Modo Interativo', desc: 'A IA pausa o anúncio e sauda: “Olá! Para onde você quer ir hoje?”. Sessão limpa ao sair + QR da rota.', fb: 'IA ativa · Escaneie e salve a rota!' }
+        },
+        sc1Lbl: 'Praça França', sc2Lbl: 'Corredor Vial', sc3Lbl: 'Praça Símbolos',
+        sceneCaptions: [
+          '<strong>Praça França (Chacao):</strong> Totem em área de pedestres com saudação por IA, rotas/BUS e eventos próximos.',
+          '<strong>Corredor Viário:</strong> Instalação na calçada junto a vias de transporte, ônibus e sinalização.',
+          '<strong>Praça dos Símbolos:</strong> Totem em espaço cívico com rotas e programação local.'
+        ],
+        mobTitle: 'SUA MOBILIDADE É O NOSSO TRABALHO',
+        m1T: 'Modo Repouso', m1D: 'Tela cheia com anúncios para autossustento.',
+        m2T: 'Transição', m2D: 'Proximidade inteligente com sensores e visão computacional.',
+        m3T: 'Interativo + QR', m3D: '“Olá! Para onde você quer ir hoje?” Sessão limpa e QR salvo.',
+        type1T: 'Totem', type1D: '1,60–1,75 m',
+        type2T: 'Poste', type2D: 'Sem obra civil',
+        type3T: 'Parede', type3D: 'Metrô e fachadas',
+        typeDetails: [
+          '<strong>Totem Interativo (Standalone):</strong> 1,60–1,75 m de altura, base 60×60 cm antifurto e bordas curvas de privacidade.',
+          '<strong>Modelo de Poste:</strong> Fixado em postes com abraçadeiras de aço inox sem obra civil.',
+          '<strong>Modelo Empotrado:</strong> Chassi fino para fachadas comerciais, Metrô, terminais e corredores.'
+        ],
+        inf1T: 'Mini-UPS', inf1D: 'Energia contínua',
+        inf2T: 'Power-Only', inf2D: 'Anti juice-jacking',
+        inf3T: 'SOS 1 GB', inf3D: 'Movilnet / Digitel / Movistar',
+        s7Kicker: '07 · Convergência', s7Title: 'Ciclo Completo',
+        st1T: 'Na calçada', st1D: 'Rota, saldo/carga e chegada.',
+        st2T: 'No embarque', st2D: 'QR offline ou NFC em &lt; 0,8 s.',
+        st3T: 'No trajeto', st3D: 'GPS, câmera e protocolo SOS.',
+        st4T: 'No fechamento', st4D: 'Repasse, subsídio e dados.',
+        copy: '© 2026 RutApp. Todos os direitos reservados.', tag: 'SUA ROTA, SEU RITMO, SUA CIDADE'
+      },
+      ru: {
+        heroBadge: 'Единая экосистема', heroTitle: 'ТВОЙ МАРШРУТ<br>ТВОЙ РИТМ<br>ТВОЙ ГОРОД',
+        heroSub: 'Остановки и транспорт в реальном времени.',
+        pillEco: 'Система', pillBen: 'Выгоды', pillApp: 'App', pillFullApp: 'Страница App', pillKit: 'Транспорт', pillStops: 'Тотемы',
+        appGreet: 'Привет, Карлос!', appBalLbl: 'БАЛАНС', appTopup: '+500', appPay: 'Оплатить', appPlan: 'ETA',
+        s1Kicker: '01 · Концепция', s1Title: 'Остановка и Линия Вместе',
+        s1Lead: 'Единая Offline-First платформа для автобусов, остановок и приложения с криптографической проверкой.',
+        sidewalk: 'Остановка', road: 'Линия', core: 'Ядро',
+        kpi1: 'Проверка QR', kpi2: 'Цикл', kpi3: 'Маршруты',
+        s2Kicker: '02 · Влияние', s2Title: 'Меньше ожиданий',
+        imp1T: 'Без очередей', imp1D: 'Наличные задерживают на 3,5–5 мин; RutApp за &lt; 0,8 с.',
+        imp2T: 'Быстрее круг', imp2D: 'С 90–145 мин в пик до 45–60 мин.',
+        imp3T: 'Пересадки', imp3D: 'Метро/BRT и наземные маршруты.',
+        imp4T: 'Открытые данные', imp4D: 'Анонимная аналитика для города.',
+        s3Kicker: '03 · Ценность', s3Title: 'Выгоды для всех',
+        tab1: 'Пассажиры', tab2: 'Водители', tab3: 'Бизнес', tab4: 'Город',
+        b1_1: '<strong>Без доплат:</strong> Оплата без наличных и сдачи.',
+        b1_2: '<strong>Льготы:</strong> 50% студентам и 100% пенсионерам / инвалидам.',
+        b1_3: '<strong>Доступность:</strong> Голос/вибрация, NFC Pase Digno и SOS.',
+        b2_1: '<strong>100% тарифа:</strong> Учёт льгот для компенсации.',
+        b2_2: '<strong>Split payment:</strong> Выплаты владельцу, смене и линии.',
+        b2_3: '<strong>Бонусы:</strong> Уровни Бронза, Серебро, Золото и Платина.',
+        b3_1: '<strong>Локальная реклама:</strong> Экраны на остановках при ожидании.',
+        b4_1: '<strong>Самоокупаемость:</strong> Микрокомиссия (2%–3%) и DOOH.',
+        b4_2: '<strong>Контроль:</strong> Лицензии транспорта и учёт льгот.',
+        s4Kicker: '04 · Приложение PWA', s4Title: 'Экран приложения', s4Lead: 'Нажмите на функцию для просмотра в телефоне:',
+        f1T: '🗺️ Маршруты и ETA', f2T: '💳 Кошелёк Bs.', f3T: '🔐 Офлайн QR',
+        f4T: '🪪 NFC Pase Digno', f5T: '🎧 Голос и вибро', f6T: '🚨 Отчёты и SOS',
+        appItems: [
+          { badge: 'PWA · КАРТЫ', title: 'Маршруты и ETA', desc: 'OpenStreetMap + PostGIS (GTFS) с прибытием и объездами.', extra: 'Автобус через 4 мин' },
+          { badge: 'PWA · КОШЕЛЁК', title: 'Кошелёк Bs.', desc: 'Пополнение через Pago Móvil (C2P) или перевод.', extra: 'C2P мгновенно' },
+          { badge: 'PWA · < 0,8 С', title: 'Офлайн QR', desc: 'Подпись Ed25519 каждые 30 с. Работает без сети.', extra: 'Токен Ed25519 · 30с' },
+          { badge: 'NFC · ДОСТУП', title: 'NFC Pase Digno', desc: 'Физическая карта для пользователей без смартфона.', extra: '100% льгота / 50%' },
+          { badge: 'ДОСТУПНОСТЬ', title: 'Голос и вибро', desc: 'Подсказки без лишнего внимания к телефону.', extra: 'Аудио и вибро активны' },
+          { badge: 'БЕЗОПАСНОСТЬ', title: 'Отчёты и SOS', desc: 'Дорожные оповещения и протокол Código Rojo.', extra: 'Канал SOS 1 ГБ готов' }
+        ],
+        fpKicker: '04B · Полная страница', fpTitle: 'Наше приложение',
+        fpLead: 'Полностраничный обзор RutApp и ключевых модулей.',
+        fpBtnPoster: 'Вся страница', fpBtnExplore: 'Модули',
+        sp0: 'Laura ИИ', sp1: 'Умная карта', sp2: 'Автооплата',
+        sp3: 'Сигнал SOS', sp4: 'Трафик и дороги', sp5: 'Отчёты и языки',
+        spotItems: [
+          { title: 'Laura ИИ', desc: 'Встроенный ИИ-помощник для маршрутов, баланса и подсказок.' },
+          { title: 'Умная карта', desc: 'Поиск маршрутов, остановок и транспорта в реальном времени (например U-01).' },
+          { title: 'Автооплата', desc: 'Баланс в Bs., быстрое пополнение и мгновенная проверка проезда.' },
+          { title: 'Кнопка экстренной помощи SOS', desc: 'Быстрый вызов помощи и промо-события рядом.' },
+          { title: 'Трафик и перекрытия в реальном времени', desc: 'Данные о пробках и перекрытиях на городских и загородных линиях.' },
+          { title: 'Отчёты о событиях и выбор языка', desc: 'Сообщения пользователей и переключение языков интерфейса.' }
+        ],
+        s5Kicker: '05 · Транспорт', s5Title: 'Комплект в салоне',
+        hwBtn0: '1. Планшет', hwBtn1: '2. Сканер QR', hwBtn2: '3. GPS ESP32', hwBtn3: '4. Зарядка K34', hwBtn4: '5. Камера', hwBtn5: '6. SIM 4G',
+        semGreen: '<span class="dot" style="background:#22c55e;"></span>Зелёный: Допущен',
+        semYellow: '<span class="dot" style="background:#eab308;"></span>Жёлтый: &lt; 30 дней',
+        semRed: '<span class="dot" style="background:#ef4444;"></span>Красный: Блок',
+        hwList: [
+          { title: '1. Планшет водителя 11,0"', desc: 'Oteeto TAB14 PRO STYLUS · Octa Core 2,0 ГГц · Android 15 · 8000 мА·ч · AMPS.' },
+          { title: '2. Сканер QR/2D Bluetooth', desc: 'Беспроводная проверка (< 0,8 с) QR и карт.' },
+          { title: '3. Модуль GPS (ESP32 + u-blox)', desc: 'ESP32 DevKit V1 + NEO-M8N с внешней антенной.' },
+          { title: '4. Автозарядка K34 (35 Вт)', desc: 'Индикатор напряжения, предохранитель и кабель USB-C.' },
+          { title: '5. Камера в салоне', desc: 'MicroSD High Endurance (64–128 ГБ), питание и кабель 3 м.' },
+          { title: '6. Мобильная связь (SIM)', desc: 'SIM Movilnet для телеметрии MQTT/JSON и синхронизации.' }
+        ],
+        s6Kicker: '06 · Инфраструктура', s6Title: 'Остановки и тотемы',
+        s6Lead: 'Примеры размещения тотемов в городе, смена режимов, NFC и SOS.',
+        modeIdleBtn: 'Покой', modeTransBtn: 'Переход', modeIntBtn: 'Интерактив',
+        modeList: {
+          reposo: { title: 'Режим покоя', desc: 'Полноэкранная реклама для самоокупаемости сети.', fb: 'Тотем в ожидании · DOOH' },
+          transicion: { title: 'Переход', desc: 'Определение приближения датчиками и компьютерным зрением.', fb: 'Приближение · Запуск ИИ' },
+          interactivo: { title: 'Интерактивный режим', desc: 'ИИ ставит рекламу на паузу и приветствует. Сессия удаляется при уходе + QR маршрута.', fb: 'ИИ активен · Сканируйте QR!' }
+        },
+        sc1Lbl: 'Площадь Франсии', sc2Lbl: 'Линия и транспорт', sc3Lbl: 'Площадь Символов',
+        sceneCaptions: [
+          '<strong>Площадь Франсии (Чакао):</strong> Тотем в пешеходной зоне с приветствием ИИ, маршрутами и событиями.',
+          '<strong>Транспортный коридор:</strong> Размещение на тротуаре у маршрутов, автобусов и указателей.',
+          '<strong>Площадь Символов:</strong> Размещение на городской площади с маршрутами и афишей событий.'
+        ],
+        mobTitle: 'ВАША МОБИЛЬНОСТЬ — НАША РАБОТА',
+        m1T: 'Режим покоя', m1D: 'Реклама на весь экран для окупаемости.',
+        m2T: 'Переход', m2D: 'Датчики приближения и компьютерное зрение.',
+        m3T: 'Интерактив + QR', m3D: 'Приветствие ИИ, приватность и QR маршрута.',
+        type1T: 'Тотем', type1D: '1,60–1,75 м',
+        type2T: 'На столб', type2D: 'Без стройки',
+        type3T: 'На стену', type3D: 'Метро и фасады',
+        typeDetails: [
+          '<strong>Интерактивный тотем (Standalone):</strong> 1,60–1,75 м, база 60×60 см с антивандальным крепежом и бортиками приватности.',
+          '<strong>Модель на столб:</strong> Крепление на опоры освещения хомутами из нержавеющей стали.',
+          '<strong>Настенная модель:</strong> Тонкий корпус для фасадов, метро, терминалов и переходов.'
+        ],
+        inf1T: 'Mini-UPS', inf1D: 'Резерв питания',
+        inf2T: 'Power-Only', inf2D: 'Без передачи данных',
+        inf3T: 'SOS 1 ГБ', inf3D: 'Movilnet / Digitel / Movistar',
+        s7Kicker: '07 · Полный цикл', s7Title: 'Весь цикл',
+        st1T: 'На остановке', st1D: 'Маршрут, баланс/заряд и ETA.',
+        st2T: 'При посадке', st2D: 'Офлайн QR или NFC за &lt; 0,8 с.',
+        st3T: 'В пути', st3D: 'GPS, камера и сигнал SOS.',
+        st4T: 'После смены', st4D: 'Выплаты, льготы и данные.',
+        copy: '© 2026 RutApp. Все права защищены.', tag: 'ТВОЙ МАРШРУТ, ТВОЙ РИТМ, ТВОЙ ГОРОД'
+      },
+      it: {
+        heroBadge: 'Ecosistema Integrato', heroTitle: 'IL TUO PERCORSO<br>IL TUO RITMO<br>LA TUA CITTÀ',
+        heroSub: 'Marciapiede e strada sincronizzati in tempo reale.',
+        pillEco: 'Ecosistema', pillBen: 'Vantaggi', pillApp: 'App', pillFullApp: 'Pagina App', pillKit: 'Mezzi', pillStops: 'Totem',
+        appGreet: 'Ciao, Carlos!', appBalLbl: 'SALDO', appTopup: '+500', appPay: 'Paga', appPlan: 'ETA',
+        s1Kicker: '01 · Definizione', s1Title: 'Strada e Fermata Connesse',
+        s1Lead: 'Unifichiamo bus, arredo urbano e app in una piattaforma Offline-First con firma crittografica.',
+        sidewalk: 'Marciapiede', road: 'Strada', core: 'Cuore Digitale',
+        kpi1: 'Validazione QR', kpi2: 'Ciclo Target', kpi3: 'Rotte Mappate',
+        s2Kicker: '02 · Impatto', s2Title: 'Meno Attese, Più Rotazione',
+        imp1T: 'Niente code', imp1D: 'Contanti +3,5–5 min; RutApp in &lt; 0,8 s.',
+        imp2T: 'Cicli rapidi', imp2D: 'Da 90–145 min di punta a 45–60 min.',
+        imp3T: 'Intermodalità', imp3D: 'Collega Metro/BRT e linee su strada.',
+        imp4T: 'Dati aperti', imp4D: 'Statistiche anonimizzate per la città.',
+        s3Kicker: '03 · Valore', s3Title: 'Vantaggi per Ruolo',
+        tab1: 'Passeggeri', tab2: 'Autisti', tab3: 'Negozi', tab4: 'Città',
+        b1_1: '<strong>Zero costi extra:</strong> Pagamento esatto senza contanti.',
+        b1_2: '<strong>Zero rifiuti sociali:</strong> 50% studenti e 100% over / disabilità.',
+        b1_3: '<strong>Inclusione:</strong> Voce/vibrazione, NFC Pase Digno e SOS.',
+        b2_1: '<strong>100% tariffa:</strong> Agevolazioni registrate per compenso.',
+        b2_2: '<strong>Split payment:</strong> Riparto tra proprietario, turno e linea.',
+        b2_3: '<strong>Incentivi:</strong> Livelli Bronzo, Argento, Oro e Diamante.',
+        b3_1: '<strong>Pubblicità locale:</strong> Schermi alle fermate durante l’attesa.',
+        b4_1: '<strong>Autosostenibile:</strong> Microcommissione (2%–3%) e DOOH.',
+        b4_2: '<strong>Controllo reale:</strong> Mezzi abilitati e sussidi verificati.',
+        s4Kicker: '04 · App PWA', s4Title: 'Visore App', s4Lead: 'Tocca una funzione per vederla nel telefono:',
+        f1T: '🗺️ Percorsi e ETA', f2T: '💳 Wallet Bs.', f3T: '🔐 QR Offline',
+        f4T: '🪪 NFC Pase Digno', f5T: '🎧 Voce e Vibro', f6T: '🚨 Avvisi e SOS',
+        appItems: [
+          { badge: 'PWA · MAPPE', title: 'Percorsi e ETA', desc: 'OpenStreetMap + PostGIS (GTFS) con arrivi reali e deviazioni.', extra: 'Mezzo tra 4 min · Attivo' },
+          { badge: 'PWA · WALLET', title: 'Wallet Bs.', desc: 'Ricarica con Pago Móvil (C2P) o bonifico con storico.', extra: 'C2P istantaneo · Zero costi' },
+          { badge: 'PWA · < 0,8 S', title: 'QR Offline', desc: 'Firma Ed25519 ogni 30 s. Funziona offline.', extra: 'Token Ed25519 · 30s' },
+          { badge: 'NFC · ACCESSO', title: 'NFC Pase Digno', desc: 'Tessera fisica per chi non ha uno smartphone.', extra: '100% esente / 50% studenti' },
+          { badge: 'ACCESSIBILITÀ', title: 'Voce e Vibro', desc: 'Indicazioni discrete senza esporre il telefono.', extra: 'Audio e vibro attivi' },
+          { badge: 'SICUREZZA', title: 'Avvisi e SOS', desc: 'Segnalazioni viarie e protocollo Código Rojo.', extra: 'Canale SOS 1 GB pronto' }
+        ],
+        fpKicker: '04B · Pagina Completa', fpTitle: 'La Nostra App',
+        fpLead: 'Vista a pagina intera dell’esperienza RutApp e dei moduli principali.',
+        fpBtnPoster: 'Pagina Completa', fpBtnExplore: 'Esplora Moduli',
+        sp0: 'Laura IA', sp1: 'Mappatura Smart', sp2: 'Pagamenti Auto',
+        sp3: 'Emergenze SOS', sp4: 'Traffico e Blocchi', sp5: 'Segnalazioni e Lingue',
+        spotItems: [
+          { title: 'Laura IA', desc: 'Assistente IA integrato per pianificare viaggi, controllare il saldo e guidare.' },
+          { title: 'Mappatura Intelligente', desc: 'Ricerca percorsi, fermate e mezzi live (come U-01) con pianificazione.' },
+          { title: 'Pagamenti Automatizzati', desc: 'Saldo in Bs. con ricariche rapide e validazione immediata.' },
+          { title: 'Pulsante Emergenze SOS', desc: 'Supporto urgente diretto ed eventi promozionali nelle vicinanze.' },
+          { title: 'Traffico e Blocchi Rurali in Tempo Reale', desc: 'Aggiornamenti su traffico e blocchi su tratte urbane e rurali.' },
+          { title: 'Segnalazioni e Pannello Lingue', desc: 'Segnalazioni degli utenti e selettore multilingua nell’app.' }
+        ],
+        s5Kicker: '05 · Mezzi', s5Title: 'Kit di Bordo',
+        hwBtn0: '1. Tablet', hwBtn1: '2. Scanner QR', hwBtn2: '3. GPS ESP32', hwBtn3: '4. Carica K34', hwBtn4: '5. Telecamera', hwBtn5: '6. SIM 4G',
+        semGreen: '<span class="dot" style="background:#22c55e;"></span>Verde: Abilitato',
+        semYellow: '<span class="dot" style="background:#eab308;"></span>Giallo: &lt; 30 giorni',
+        semRed: '<span class="dot" style="background:#ef4444;"></span>Rosso: Bloccato',
+        hwList: [
+          { title: '1. Tablet Autista 11,0"', desc: 'Oteeto TAB14 PRO STYLUS · Octa Core 2,0 GHz · Android 15 · 8.000 mAh · AMPS.' },
+          { title: '2. Scanner QR/2D Bluetooth', desc: 'Lettura wireless (< 0,8 s) per QR e tessere.' },
+          { title: '3. Modulo GPS (ESP32 + u-blox)', desc: 'ESP32 DevKit V1 + NEO-M8N con antenna esterna e box.' },
+          { title: '4. Caricatore Auto K34 (35W)', desc: 'Indicatore tensione, fusibile e cavo USB-C intrecciato.' },
+          { title: '5. Telecamera Interna', desc: 'MicroSD High Endurance (64–128 GB), linea dedicata e cavo 3 m.' },
+          { title: '6. Connettività Mobile (SIM)', desc: 'SIM Movilnet per telemetria MQTT/JSON e sincronizzazione.' }
+        ],
+        s6Kicker: '06 · Infrastruttura Urbana', s6Title: 'Fermate e Totem',
+        s6Lead: 'Esplora i totem in contesti urbani, cambia modalità o prova NFC e SOS.',
+        modeIdleBtn: 'Riposo', modeTransBtn: 'Transizione', modeIntBtn: 'Interattivo',
+        modeList: {
+          reposo: { title: 'Modalità Riposo', desc: 'Schermo intero con pubblicità per l’autosostegno della rete.', fb: 'Totem in attesa · Modalità DOOH' },
+          transicion: { title: 'Transizione', desc: 'Rilevamento prossimità intelligente con sensori e visione artificiale.', fb: 'Prossimità · Attivazione IA' },
+          interactivo: { title: 'Modalità Interattiva', desc: 'L’IA mette in pausa l’annuncio e saluta. Sessione cancellata all’uscita + QR percorso.', fb: 'IA attiva · Scansiona e salva!' }
+        },
+        sc1Lbl: 'Piazza Francia', sc2Lbl: 'Corridoio Vial', sc3Lbl: 'Piazza Simboli',
+        sceneCaptions: [
+          '<strong>Plaza Francia (Chacao):</strong> Totem pedonale con saluto IA, linee bus ed eventi nelle vicinanze.',
+          '<strong>Corridoio Viario:</strong> Installazione sul marciapiede lungo linee attive, bus e segnaletica.',
+          '<strong>Plaza de Los Símbolos:</strong> Totem in piazza civica con percorsi ed eventi locali.'
+        ],
+        mobTitle: 'LA TUA MOBILITÀ È IL NOSTRO LAVORO',
+        m1T: 'Riposo', m1D: 'Schermo intero con annunci per autosostegno.',
+        m2T: 'Transizione', m2D: 'Prossimità con sensori e visione artificiale.',
+        m3T: 'Interattivo + QR', m3D: 'Saluto IA, privacy e QR percorso salvabile.',
+        type1T: 'Totem', type1D: '1,60–1,75 m',
+        type2T: 'A Palo', type2D: 'Senza opere',
+        type3T: 'A Parete', type3D: 'Metro e facciate',
+        typeDetails: [
+          '<strong>Totem Interattivo (Standalone):</strong> 1,60–1,75 m, base 60×60 cm antifurto e bordi curvi per la privacy.',
+          '<strong>Modello a Palo:</strong> Fissato ai pali con fascette in acciaio inox senza opere edili.',
+          '<strong>Modello a Parete:</strong> Telaio sottile per facciate commerciali, Metro, terminal e corridoi.'
+        ],
+        inf1T: 'Mini-UPS', inf1D: 'Continuità elettrica',
+        inf2T: 'Power-Only', inf2D: 'Anti juice-jacking',
+        inf3T: 'SOS 1 GB', inf3D: 'Movilnet / Digitel / Movistar',
+        s7Kicker: '07 · Convergenza', s7Title: 'Ciclo Completo',
+        st1T: 'Sul marciapiede', st1D: 'Percorso, saldo/carica e ETA.',
+        st2T: 'Alla salita', st2D: 'QR offline o NFC in &lt; 0,8 s.',
+        st3T: 'In viaggio', st3D: 'GPS, telecamera e SOS.',
+        st4T: 'A fine turno', st4D: 'Liquidazione, sussidi e dati.',
+        copy: '© 2026 RutApp. Tutti i diritti riservati.', tag: 'IL TUO PERCORSO, IL TUO RITMO, LA TUA CITTÀ'
+      }
+    };
+
+    function formatBs(num) {
+      return 'Bs. ' + num.toLocaleString('es-VE');
+    }
+
+    function updateSim() {
+      const cashMin = (currentPax * 0.07).toFixed(1).replace('.', ',');
+      const rutSec = (currentPax * 0.7).toFixed(1).replace('.', ',');
+      document.getElementById('simReadout').textContent =
+        `${currentPax} pax → Efectivo: ~${cashMin} min · RutApp: ~${rutSec} s (< 0,8 s/u)`;
+    }
+
+    function renderDynamicBlocks() {
+      const dict = i18n[currentLang];
+      document.getElementById('heroBalance').textContent = formatBs(balance);
+
+      const appItem = dict.appItems[currentAppIndex];
+      document.getElementById('appStageBadge').textContent = appItem.badge;
+      document.getElementById('appStageTitle').textContent = appItem.title;
+      document.getElementById('appStageDesc').textContent = appItem.desc;
+      document.getElementById('appStageExtra').textContent = appItem.extra;
+
+      const spotItem = dict.spotItems[currentSpotIndex];
+      document.getElementById('spotTitle').textContent = spotItem.title;
+      document.getElementById('spotDesc').textContent = spotItem.desc;
+
+      const hwItem = dict.hwList[currentHwIndex];
+      document.getElementById('hwTitle').textContent = hwItem.title;
+      document.getElementById('hwDesc').innerHTML = hwItem.desc;
+
+      const modeItem = dict.modeList[currentModeKey];
+      document.getElementById('modeTitle').textContent = modeItem.title;
+      document.getElementById('modeDesc').textContent = modeItem.desc;
+      document.getElementById('totemFeedback').textContent = modeItem.fb;
+
+      document.getElementById('sceneCaptionText').innerHTML = dict.sceneCaptions[currentSceneIndex];
+      document.getElementById('typeDetailText').innerHTML = dict.typeDetails[currentTypeIndex];
+      updateSim();
+    }
+
+    document.getElementById('heroTopupBtn').addEventListener('click', () => {
+      balance += 500;
+      document.getElementById('heroBalance').textContent = formatBs(balance);
+      document.getElementById('heroStatus').textContent = '+Bs. 500 recargados';
+    });
+
+    document.getElementById('heroPayBtn').addEventListener('click', () => {
+      fareIndex = (fareIndex + 1) % fares.length;
+      const cost = fares[fareIndex];
+      if (balance >= cost) {
+        balance -= cost;
+        document.getElementById('heroBalance').textContent = formatBs(balance);
+        document.getElementById('heroStatus').textContent = `${fareNames[fareIndex]} · OK`;
+      } else {
+        document.getElementById('heroStatus').textContent = 'Saldo insuficiente';
+      }
+    });
+
+    document.getElementById('heroPlanBtn').addEventListener('click', () => {
+      document.getElementById('heroStatus').textContent = 'ETA unidad: 4 min';
+    });
+
+    document.querySelectorAll('.sim-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sim-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentPax = Number(btn.dataset.pax);
+        updateSim();
+      });
+    });
+
+    document.querySelectorAll('.feat-pick').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.feat-pick').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentAppIndex = Number(btn.dataset.app);
+        renderDynamicBlocks();
+      });
+    });
+
+    const fpPosterBtn = document.getElementById('fpPosterBtn');
+    const fpExploreBtn = document.getElementById('fpExploreBtn');
+    const posterExplorerPanel = document.getElementById('posterExplorerPanel');
+
+    fpPosterBtn.addEventListener('click', () => {
+      fpPosterBtn.classList.add('active');
+      fpExploreBtn.classList.remove('active');
+      posterExplorerPanel.style.display = 'none';
+    });
+
+    fpExploreBtn.addEventListener('click', () => {
+      fpExploreBtn.classList.add('active');
+      fpPosterBtn.classList.remove('active');
+      posterExplorerPanel.style.display = 'block';
+    });
+
+    document.querySelectorAll('.spot-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.spot-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentSpotIndex = Number(btn.dataset.spot);
+        renderDynamicBlocks();
+      });
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.hw-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.hw-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        currentHwIndex = Number(chip.dataset.hw);
+        const imgs = [
+          'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80',
+          'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=800&q=80',
+          'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80',
+          'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=800&q=80',
+          'https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=800&q=80',
+          'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=800&q=80'
+        ];
+        document.getElementById('hwImg').src = imgs[currentHwIndex];
+        renderDynamicBlocks();
+      });
+    });
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentModeKey = btn.dataset.mode;
+        renderDynamicBlocks();
+      });
+    });
+
+    document.querySelectorAll('.scene-thumb-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.scene-thumb-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentSceneIndex = Number(btn.dataset.scene);
+        document.getElementById('modeImg').src = sceneImgs[currentSceneIndex];
+        renderDynamicBlocks();
+      });
+    });
+
+    document.getElementById('totemNfcBtn').addEventListener('click', () => {
+      document.getElementById('totemFeedback').textContent = 'NFC leído · Pase Digno / Saldo OK';
+    });
+
+    document.getElementById('totemSosBtn').addEventListener('click', () => {
+      document.getElementById('totemFeedback').textContent = 'SOS enviado · 1 GB activo (Movilnet/Digitel/Movistar)';
+    });
+
+    document.querySelectorAll('.type-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.type-card').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        currentTypeIndex = Number(card.dataset.type);
+        renderDynamicBlocks();
+      });
+    });
+
+    const langBtn = document.getElementById('langBtn');
+    const langMenu = document.getElementById('langMenu');
+
+    langBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      langMenu.classList.toggle('open');
+    });
+    document.addEventListener('click', () => langMenu.classList.remove('open'));
+
+    document.querySelectorAll('.lang-opt').forEach(opt => {
+      opt.addEventListener('click', () => {
+        currentLang = opt.dataset.lang;
+        const dict = i18n[currentLang];
+        document.documentElement.lang = currentLang;
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.dataset.i18n;
+          if (dict[key] !== undefined) {
+            el.innerHTML = dict[key];
+          }
+        });
+
+        renderDynamicBlocks();
+
+        document.querySelectorAll('.lang-opt').forEach(o => {
+          const act = o.dataset.lang === currentLang;
+          o.classList.toggle('active', act);
+          o.querySelector('span').textContent = act ? '✓' : '';
+        });
+        langMenu.classList.remove('open');
+      });
+    });
+  </script>
+</body>
+</html>
